@@ -30,10 +30,11 @@ uv run python -m unittest discover -s tests   # автотесты
 | `knowledge/` | Общая база знаний — единственный источник истины |
 | `agents/` | Реестр AI-агентов и их статус подключения |
 | `handoff/` | Передача контекста между агентами |
+| `tasks/` | Очередь задач для [оркестратора разработки](docs/orchestrator.md) |
 | `db/migrations/` | Версионируемая SQL-схема |
 | `scripts/` | Инициализация и проверка БД, индексация, валидация |
 | `tests/` | Автотесты инфраструктуры |
-| `docs/` | Документация: [архитектура](docs/architecture.md), [база знаний](docs/knowledge-base.md), [GitHub](docs/github-workflow.md), [агенты](docs/agent-workflow.md) |
+| `docs/` | Документация: [архитектура](docs/architecture.md), [база знаний](docs/knowledge-base.md), [GitHub](docs/github-workflow.md), [агенты](docs/agent-workflow.md), [оркестратор](docs/orchestrator.md) |
 | `data/` | Локальная БД (в Git не попадает) |
 | `presentation/` | Презентации концепции (10 и 5 слайдов, `.pptx` и `.pdf`) |
 
