@@ -41,5 +41,5 @@ uv run python -m unittest discover -s tests   # автотесты
 
 - **AI-агенты:** проверен только Claude Code. Остальные запланированы
   ([подробно](knowledge/integrations/ai-agents.md)).
-- **GitHub:** аккаунт `Wo1DoS`, репозиторий `Wo1DoS/K-Life-AI` (приватный, пока пустой) ещё не подключён как remote
+- **GitHub:** приватный репозиторий [Wo1DoS/K-Life-AI](https://github.com/Wo1DoS/K-Life-AI) подключён как `origin`
   ([подробно](knowledge/integrations/github.md)).

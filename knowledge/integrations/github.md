@@ -18,25 +18,26 @@ sources:
 | Рабочий GitHub-аккаунт проекта — `Wo1DoS` (выбран владельцем) | `person:владелец`, `session:2026-11-05` | 2026-11-05 | verified |
 | GitHub CLI авторизован, активный аккаунт — `Wo1DoS` (`gh api user` → `Wo1DoS`) | `session:2026-11-05 gh api user` | 2026-11-05 | verified |
 | Автор коммитов в этом репозитории — `Wo1DoS` с приватным email GitHub `…+Wo1DoS@users.noreply.github.com` (локальный `git config`, глобальный не менялся) | `session:2026-11-05 git config --local` | 2026-11-05 | verified |
-| Локальный Git-репозиторий инициализирован, ветка `main`; первый коммит с инфраструктурой сделан локально (без push) | `session:2026-11-05 git commit` | 2026-11-05 | verified |
-| Репозиторий https://github.com/Wo1DoS/K-Life-AI существует: приватный, пустой (без коммитов и веток), создан 2026-11-04T15:06Z; у `Wo1DoS` права ADMIN | `session:2026-11-05 gh repo view` | 2026-11-05 | verified |
-| Локальный репозиторий с ним **не связан**: remote не добавлен, push не выполнялся | `session:2026-11-05 git remote -v` | 2026-11-05 | verified |
+| Репозиторий https://github.com/Wo1DoS/K-Life-AI — приватный, у `Wo1DoS` права ADMIN | `session:2026-11-05 gh repo view` | 2026-11-05 | verified |
+| Локальный репозиторий подключён: `origin` = `https://github.com/Wo1DoS/K-Life-AI.git`, `main` отслеживает `origin/main` | `session:2026-11-05 git remote -v` | 2026-11-05 | verified |
+| Первый push `main` выполнен с согласия владельца (коммит `eb4c7f3`, 38 файлов; БД, `.env` и кэш не отправлены) | `session:2026-11-05 git push, gh api` | 2026-11-05 | verified |
+| Защита ветки `main` на GitHub **не настроена** | `session:2026-11-05` | 2026-11-05 | verified |
+| Git на этой машине по умолчанию берёт пароль из Windows Credential Manager. Чтобы push шёл именно от `Wo1DoS`, первый push выполнен с `-c credential.helper="!gh auth git-credential"` | `session:2026-11-05 git config --get-all credential.helper` | 2026-11-05 | verified |
 
 Токены и пароли здесь не хранятся. Авторизация находится в системном хранилище учётных данных (`gh auth`, keyring).
 
 ## Что доступно сейчас
 
-- Локально: ветки, коммиты, diff, история.
-- Через `gh` от имени `Wo1DoS`: операции чтения (`gh repo view`, `gh pr list` и т. п.).
-- Операции записи на GitHub (создание репозитория, push, PR) **не выполнялись** и требуют
-  отдельного согласия владельца.
+- Локально: ветки, коммиты, diff, история; `git fetch` из `origin`.
+- Через `gh` от имени `Wo1DoS`: чтение репозитория, PR, issues.
+- Запись (push веток, создание PR, merge, настройки) — только с согласия владельца
+  (см. [docs/github-workflow.md](../../docs/github-workflow.md)).
 
-## Следующие шаги подключения
+## Следующие шаги
 
-1. С согласия владельца: `git remote add origin https://github.com/Wo1DoS/K-Life-AI.git`.
-2. С согласия владельца: первый push `git push -u origin main`.
-3. После push обновить этот документ (дата, ветка по умолчанию) и настроить защиту `main`
-   на GitHub (тоже только с согласия владельца).
+1. По желанию владельца: `gh auth setup-git`, чтобы git всегда авторизовался через `gh`
+   (меняет глобальный конфиг git — только с согласия владельца).
+2. По желанию владельца: защитить `main` на GitHub (запрет прямого push, обязательный PR).
 
 ## Правила работы
 
