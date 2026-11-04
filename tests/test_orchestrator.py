@@ -170,6 +170,7 @@ class OrchestratorTests(unittest.TestCase):
         message = git(self.root, "log", "-1", "--format=%B", result.branch)
         self.assertTrue(message.startswith("docs(t1): Задача t1"))
         self.assertIn("Co-Authored-By: Fake", message)
+        self.assertNotIn("{python}", message)
         self.assertEqual(git(self.root, "branch", "--show-current"), "main", "основная папка не меняет ветку")
         self.assertEqual(git(self.root, "status", "--porcelain"), "", "основная папка остаётся чистой")
         row = connect(self.db).execute("SELECT * FROM orchestrator_runs").fetchone()
@@ -185,6 +186,8 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("Текст t1.", prompt)
         self.assertIn("docs/*", prompt)
         self.assertIn("push", prompt)
+        self.assertNotIn("{python}", prompt)
+        self.assertIn("запускать их самому не нужно", prompt)
 
     def test_out_of_scope_change_fails(self):
         self.add_task("t1", attempts=1)

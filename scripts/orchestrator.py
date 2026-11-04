@@ -92,6 +92,11 @@ def validate_config(config: dict) -> list[str]:
     return errors
 
 
+def _display(command: list[str]) -> str:
+    """Команда для человека и агента: плейсхолдер {python} показывается как python."""
+    return " ".join("python" if a == "{python}" else a for a in command)
+
+
 def _tail(text: str, limit: int = TAIL) -> str:
     text = text.strip()
     return text if len(text) <= limit else "…\n" + text[-limit:]
@@ -270,7 +275,7 @@ class Orchestrator:
         return [resolved or cmd[0], *cmd[1:]]
 
     def build_prompt(self, task: Task, branch: str, feedback: str = "") -> str:
-        checks = "\n".join("  " + " ".join(c) for c in self.config["checks"])
+        checks = "\n".join("  " + _display(c) for c in self.config["checks"])
         files = "\n".join(f"  - {f}" for f in task.files)
         prompt = f"""Ты работаешь в проекте K-Life AI как агент `{task.agent}` под управлением оркестратора.
 Текущая папка — отдельный git worktree, ветка `{branch}`.
@@ -283,7 +288,8 @@ class Orchestrator:
 - Не выполняй git commit, push, merge и не переключай ветки: коммит сделает оркестратор,
   а push и merge — только владелец проекта.
 - Не используй сеть и не добавляй зависимости без указания в задаче.
-- После твоей работы оркестратор сам запустит проверки:
+- После твоей работы оркестратор сам запустит проверки (запускать их самому не нужно,
+  при ошибках ты получишь их вывод и ещё попытку):
 {checks}
 - В конце кратко напиши: что сделано, что не проверено.
 
@@ -318,9 +324,9 @@ class Orchestrator:
             proc = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True,
                                   encoding="utf-8", errors="replace")
             output = (proc.stdout or "") + (proc.stderr or "")
-            log.write(f"\n### Проверка: {' '.join(check)} -> код {proc.returncode}\n{output}\n")
+            log.write(f"\n### Проверка: {_display(check)} -> код {proc.returncode}\n{output}\n")
             if proc.returncode != 0:
-                failures.append(f"$ {' '.join(check)} (код {proc.returncode})\n{_tail(output, TAIL // 2)}")
+                failures.append(f"$ {_display(check)} (код {proc.returncode})\n{_tail(output, TAIL // 2)}")
         return "\n\n".join(failures)
 
     def _update_run(self, run_id: str, **fields) -> None:
@@ -412,7 +418,7 @@ class Orchestrator:
         self.git("add", "-A", cwd=worktree)
         message = (f"{task.type}({task.id}): {task.title}\n\n"
                    f"Задача: tasks/{task.id}.md\nАгент: {task.agent}, попыток: {attempt}\n"
-                   f"Проверки пройдены: {'; '.join(' '.join(c) for c in self.config['checks'])}\n\n"
+                   f"Проверки пройдены: {'; '.join(_display(c) for c in self.config['checks'])}\n\n"
                    f"Создано оркестратором (scripts/orchestrator.py), ожидает ревью владельца.\n")
         if agent_cfg.get("commit_trailer"):
             message += f"\n{agent_cfg['commit_trailer']}\n"
@@ -427,7 +433,7 @@ class Orchestrator:
                        changed: list[str], summary: str) -> None:
         today = dt.date.today().isoformat()
         files = "\n".join(f"- `{f}`" for f in changed)
-        checks = "\n".join(f"- `{' '.join(c)}` — пройдено" for c in self.config["checks"])
+        checks = "\n".join(f"- `{_display(c)}` — пройдено" for c in self.config["checks"])
         text = f"""---
 status: open
 from: {task.agent}
