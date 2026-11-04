@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "updated": "2026-11-05",
+  "note": "Реестр отражает только проверенный статус. 'status: verified' ставится после реальной проверки работы агента в этом проекте (см. knowledge/integrations/ai-agents.md).",
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude (Claude Code)",
+      "provider": "anthropic",
+      "instructions": ["AGENTS.md", "CLAUDE.md"],
+      "branch_prefix": "claude",
+      "status": "verified",
+      "verified_at": "2026-11-05",
+      "verification": "Инфраструктура создана в сессии Claude Code; claude --version -> 2.1.285"
+    },
+    {
+      "id": "codex",
+      "name": "Codex (OpenAI)",
+      "provider": "openai",
+      "instructions": ["AGENTS.md"],
+      "branch_prefix": "codex",
+      "status": "unverified",
+      "verified_at": null,
+      "verification": "CLI установлен (codex --version -> 0.166.0), работа с проектом не проверялась"
+    },
+    {
+      "id": "chatgpt",
+      "name": "OpenAI / ChatGPT",
+      "provider": "openai",
+      "instructions": ["AGENTS.md"],
+      "branch_prefix": "chatgpt",
+      "status": "planned",
+      "verified_at": null,
+      "verification": "Не настроено: API-ключи и клиенты не создавались"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# --- Локальная база данных (выводится из db/migrations и knowledge/) ---
+data/*
+!data/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Секреты и локальные настройки ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.claude/settings.local.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# --- Node.js (на будущее) ---
+node_modules/
+
+# --- Временные файлы ОС и Office ---
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.log
