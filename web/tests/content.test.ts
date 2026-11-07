@@ -49,8 +49,9 @@ describe("validating articles", () => {
   });
 
   it("reports a missing locale", () => {
-    const { en: _en, ...rest } = sampleSet();
-    expect(validateTopicSet("sample-topic", rest).join()).toContain("missing locale en");
+    const partial: Partial<Record<Locale, Topic>> = sampleSet();
+    delete partial.en;
+    expect(validateTopicSet("sample-topic", partial).join()).toContain("missing locale en");
   });
 
   it("reports different sources between locales", () => {
@@ -87,6 +88,14 @@ describe("validating articles", () => {
     const set = sampleSet();
     set.ru = { ...set.ru, bodyMarkdown: set.ru.bodyMarkdown.replace("## Что делать", "## Иное") };
     expect(validateTopicSet("sample-topic", set).join()).toContain("section");
+  });
+
+  it("rejects raw HTML in the article body (it is rendered as HTML)", () => {
+    const set = sampleSet();
+    set.ru = { ...set.ru, bodyMarkdown: set.ru.bodyMarkdown + '\n\n<script>alert(1)</script>\n<img src=x onerror="x()">' };
+    expect(validateTopicSet("sample-topic", set).join()).toContain("raw HTML");
+    set.ru = { ...set.ru, bodyMarkdown: "## Кратко\n\nСумма < 100 000 вон и a < b — не HTML." };
+    expect(validateTopicSet("sample-topic", set).join()).not.toContain("raw HTML");
   });
 
   it("reports slug or locale mismatch in frontmatter", () => {

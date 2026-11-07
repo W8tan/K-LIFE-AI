@@ -2,6 +2,9 @@ import { locales, type Locale } from "@/i18n/routing";
 import { OFFICIAL_DOMAINS, REQUIRED_SECTIONS, type Topic } from "./topics";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+// Тег или комментарий HTML: "<" перед буквой, "/" или "!". "< 100" и "a < b" не задевает; "a<b c" выглядит
+// как тег <b> — сравнения в статьях пишем с пробелами.
+const RAW_HTML_RE = /<(?:[a-z][a-z0-9-]*[\s/>]|\/[a-z]|!--)/i;
 
 /** https-ссылка на официальный сайт из списка (сам домен или его поддомен). */
 export function isOfficialUrl(url: string): boolean {
@@ -45,6 +48,8 @@ export function validateTopicSet(slug: string, byLocale: Partial<Record<Locale, 
       if (!source.title.trim()) errors.push(`${where}: source without title (${source.url})`);
       if (!isOfficialUrl(source.url)) errors.push(`${where}: source not official: ${source.url}`);
     }
+    // Markdown статьи выводится как HTML: сырой HTML (скрипты, обработчики) в статье запрещён.
+    if (RAW_HTML_RE.test(topic.bodyMarkdown)) errors.push(`${where}: raw HTML is not allowed in the article body`);
     for (const section of REQUIRED_SECTIONS[locale]) {
       if (!hasSection(topic.bodyMarkdown, section)) errors.push(`${where}: missing section '## ${section}'`);
     }
