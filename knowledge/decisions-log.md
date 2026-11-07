@@ -22,4 +22,6 @@ sources:
 | 2026-11-05 | SQLite — локальный индекс и хранилище записей | claude-code, ожидает ревью владельца | [ADR-0002](architecture/decisions/ADR-0002-sqlite-local-index.md) |
 | 2026-11-05 | Все изменения через ветки и Pull Requests | claude-code, ожидает ревью владельца | [ADR-0003](architecture/decisions/ADR-0003-git-branches-and-pr.md) |
 | 2026-11-05 | Рабочий GitHub-аккаунт и автор коммитов — `Wo1DoS` | владелец | [integrations/github.md](integrations/github.md) |
+| 2026-11-05 | Локальный репозиторий подключён к `Wo1DoS/K-Life-AI`, выполнен первый push `main` | владелец | [integrations/github.md](integrations/github.md) |
 | 2026-11-05 | Создать оркестратор разработки: задачи из `tasks/` выполняются агентами автоматически, push и merge — только владелец | владелец | [ADR-0004](architecture/decisions/ADR-0004-dev-orchestrator.md) |
+| 2026-11-05 | Рабочий GitHub-аккаунт — `W8tan`; основной репозиторий — `W8tan/K-LIFE-AI`, прежний `Wo1DoS/K-Life-AI` оставлен как remote `wo1dos` | владелец | [integrations/github.md](integrations/github.md) |
