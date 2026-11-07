@@ -23,7 +23,7 @@ REQUIRED_FILES = [
     "db/migrations/001_init.sql", "scripts/db_init.py", "scripts/db_check.py", "scripts/kb_index.py",
     "scripts/orchestrator.py", "agents/orchestrator.json", "tasks/_template.md", "docs/orchestrator.md",
 ]
-SKIP_DIRS = {".git", "data", "node_modules", ".venv", "__pycache__"}
+SKIP_DIRS = {".git", "data", "node_modules", ".venv", "__pycache__", ".next", ".superpowers"}
 TEXT_SUFFIXES = {".md", ".py", ".sql", ".json", ".txt", ".yml", ".yaml", ".toml", ".gitignore", ".gitattributes"}
 SECRET_PATTERNS = {
     "GitHub-токен": re.compile(r"\bgh[opsur]_[A-Za-z0-9]{30,}"),
