@@ -7,7 +7,10 @@ import { buildPrompt } from "./prompt";
 import type { ChatAnswer, ChatErrorCode } from "./types";
 import { validateChatRequest } from "./validate-request";
 
+/** Сколько пользователь ждёт ответа модели в сумме (спецификация: 20 с). */
 export const GEMINI_TIMEOUT_MS = 20_000;
+/** Сколько ждём одну модель цепочки, прежде чем перейти к следующей. */
+export const PER_MODEL_TIMEOUT_MS = 12_000;
 
 export type ChatDeps = {
   topics: (locale: Locale) => Topic[];
@@ -17,7 +20,8 @@ export type ChatDeps = {
   demoMode: boolean;
   limiter: { check(key: string): boolean };
   key: string;
-  model: string;
+  /** Модели по порядку: следующая — если предыдущая перегружена, молчит или упала. */
+  models: string[];
 };
 
 export type ChatResult =
@@ -39,16 +43,25 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
 
   if (deps.demoMode || deps.call === null) return fallback();
 
-  try {
-    const prompt = buildPrompt(request, topics);
-    const raw = await deps.call({ ...prompt, model: deps.model, timeoutMs: GEMINI_TIMEOUT_MS });
-    const { text, sources } = extractCitations(raw, topics);
-    if (!text) return fallback();
-    return { status: 200, json: { answer: text, sources, mode: "ai" } };
-  } catch (error) {
-    // Без подробностей и без ключа: только вид ошибки — для диагностики в логе сервера.
-    const kind = error instanceof GeminiError ? error.kind : "unexpected";
-    console.warn(`[chat] Gemini недоступен (${kind}) — демо-режим`);
-    return fallback();
+  const prompt = buildPrompt(request, topics);
+  let budget = GEMINI_TIMEOUT_MS; // общий предел ожидания на все модели цепочки
+  for (const model of deps.models) {
+    if (budget <= 0) break;
+    const timeoutMs = Math.min(PER_MODEL_TIMEOUT_MS, budget);
+    budget -= timeoutMs;
+    try {
+      const raw = await deps.call({ ...prompt, model, timeoutMs });
+      const { text, sources } = extractCitations(raw, topics);
+      if (!text) return fallback();
+      return { status: 200, json: { answer: text, sources, mode: "ai" } };
+    } catch (error) {
+      // Без подробностей и без ключа: только модель и вид ошибки — для диагностики в логе сервера.
+      const kind = error instanceof GeminiError ? error.kind : "unexpected";
+      console.warn(`[chat] ${model}: ${kind}`);
+      // Ответ, заблокированный фильтром, другая модель тоже не даст — сразу демо-режим.
+      if (kind === "blocked") break;
+    }
   }
+  console.warn("[chat] Gemini недоступен — демо-режим");
+  return fallback();
 }

@@ -59,3 +59,18 @@ describe("createGeminiCall", () => {
     }
   });
 });
+
+describe("modelsFromEnv", () => {
+  it("uses the default chain when GEMINI_MODEL is empty", async () => {
+    const { modelsFromEnv, DEFAULT_GEMINI_MODELS } = await import("@/lib/chat/gemini");
+    expect(modelsFromEnv(undefined)).toEqual(DEFAULT_GEMINI_MODELS);
+    expect(modelsFromEnv("  ")).toEqual(DEFAULT_GEMINI_MODELS);
+    expect(DEFAULT_GEMINI_MODELS.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("accepts one model or a comma-separated chain", async () => {
+    const { modelsFromEnv } = await import("@/lib/chat/gemini");
+    expect(modelsFromEnv("gemini-x")).toEqual(["gemini-x"]);
+    expect(modelsFromEnv(" gemini-x , gemini-y ,")).toEqual(["gemini-x", "gemini-y"]);
+  });
+});

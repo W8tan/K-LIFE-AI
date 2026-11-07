@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import { createGeminiCall, DEFAULT_GEMINI_MODEL } from "@/lib/chat/gemini";
+import { createGeminiCall, modelsFromEnv } from "@/lib/chat/gemini";
 import { handleChat } from "@/lib/chat/handle";
 import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
 import { loadTopics } from "@/lib/content/load";
@@ -29,7 +29,7 @@ export async function POST(request: Request): Promise<Response> {
     demoMode: process.env.DEMO_MODE?.trim() === "fallback",
     limiter,
     key: clientKey(request.headers),
-    model: process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL,
+    models: modelsFromEnv(process.env.GEMINI_MODEL),
   });
   return Response.json(result.json, { status: result.status });
 }

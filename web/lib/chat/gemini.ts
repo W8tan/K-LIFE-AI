@@ -82,5 +82,17 @@ export function createGeminiCall(apiKey: string, generate?: GenerateFn): GeminiC
   };
 }
 
-/** Модель по умолчанию: актуальная стабильная Flash по ai.google.dev (проверено 2026-11-08). Меняется через GEMINI_MODEL. */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+/**
+ * Цепочка моделей по умолчанию: если первая перегружена или молчит, пробуем следующую.
+ * 2026-11-08 с ключом владельца: 3.8/3.7-flash не отвечали (503 «high demand»), 3.5 и 3.6 — за 5–6 с;
+ * gemini-3.5-flash — GA-версия по ai.google.dev. Меняется через GEMINI_MODEL (одна модель или список через запятую).
+ */
+export const DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash"];
+
+export function modelsFromEnv(value: string | undefined): string[] {
+  const models = (value ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return models.length > 0 ? models : DEFAULT_GEMINI_MODELS;
+}

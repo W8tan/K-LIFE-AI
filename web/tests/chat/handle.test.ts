@@ -13,7 +13,7 @@ function deps(overrides: Partial<ChatDeps> = {}): ChatDeps {
     demoMode: false,
     limiter: createRateLimiter(10),
     key: "test",
-    model: "test-model",
+    models: ["test-model"],
     ...overrides,
   };
 }
@@ -24,11 +24,48 @@ describe("handleChat", () => {
     const result = await handleChat(body, d);
     expect(result.status).toBe(200);
     expect(result.json).toEqual({
-      answer: "Обычно нужен залог «ru:housing-rent».",
+      answer: "Обычно нужен залог.",
       sources: [{ slug: "housing-rent", title: "ru:housing-rent" }],
       mode: "ai",
     });
-    expect(d.call).toHaveBeenCalledWith(expect.objectContaining({ model: "test-model", timeoutMs: 20_000 }));
+    expect(d.call).toHaveBeenCalledTimes(1);
+    expect(d.call).toHaveBeenCalledWith(expect.objectContaining({ model: "test-model" }));
+  });
+
+  it("tries the next model when the first is overloaded or slow", async () => {
+    const call = vi.fn<GeminiCall>(async ({ model }) => {
+      if (model === "busy-model") throw new GeminiError("timeout", "slow");
+      return "Ответ [[housing-rent]]";
+    });
+    const result = await handleChat(body, deps({ call, models: ["busy-model", "spare-model"] }));
+    expect(result.json).toMatchObject({ mode: "ai" });
+    expect(call.mock.calls.map(([p]) => p.model)).toEqual(["busy-model", "spare-model"]);
+  });
+
+  it("keeps the whole wait within 20 seconds across models", async () => {
+    const call = vi.fn<GeminiCall>(async () => {
+      throw new GeminiError("other", "503 overloaded");
+    });
+    await handleChat(body, deps({ call, models: ["a", "b"] }));
+    const timeouts = call.mock.calls.map(([p]) => p.timeoutMs);
+    expect(timeouts[0]).toBeLessThan(20_000);
+    expect(timeouts.reduce((s, t) => s + t, 0)).toBeLessThanOrEqual(20_000);
+  });
+
+  it("falls back after all models fail", async () => {
+    const call = vi.fn<GeminiCall>(async () => {
+      throw new GeminiError("rateLimit", "quota");
+    });
+    expect((await handleChat(body, deps({ call, models: ["a", "b"] }))).json).toMatchObject({ mode: "fallback" });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry another model when the answer was blocked by safety filters", async () => {
+    const call = vi.fn<GeminiCall>(async () => {
+      throw new GeminiError("blocked", "safety");
+    });
+    expect((await handleChat(body, deps({ call, models: ["a", "b"] }))).json).toMatchObject({ mode: "fallback" });
+    expect(call).toHaveBeenCalledTimes(1);
   });
 
   it("returns 429 when the rate limit is exhausted, without calling the model", async () => {
