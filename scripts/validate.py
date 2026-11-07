@@ -21,6 +21,7 @@ REQUIRED_FILES = [
     "knowledge/README.md", "knowledge/agents/rules.md", "agents/registry.json",
     "docs/architecture.md", "docs/knowledge-base.md", "docs/github-workflow.md", "docs/agent-workflow.md",
     "db/migrations/001_init.sql", "scripts/db_init.py", "scripts/db_check.py", "scripts/kb_index.py",
+    "scripts/orchestrator.py", "agents/orchestrator.json", "tasks/_template.md", "docs/orchestrator.md",
 ]
 SKIP_DIRS = {".git", "data", "node_modules", ".venv", "__pycache__"}
 TEXT_SUFFIXES = {".md", ".py", ".sql", ".json", ".txt", ".yml", ".yaml", ".toml", ".gitignore", ".gitattributes"}

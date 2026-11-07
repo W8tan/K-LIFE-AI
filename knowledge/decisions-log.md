@@ -22,3 +22,4 @@ sources:
 | 2026-11-05 | SQLite — локальный индекс и хранилище записей | claude-code, ожидает ревью владельца | [ADR-0002](architecture/decisions/ADR-0002-sqlite-local-index.md) |
 | 2026-11-05 | Все изменения через ветки и Pull Requests | claude-code, ожидает ревью владельца | [ADR-0003](architecture/decisions/ADR-0003-git-branches-and-pr.md) |
 | 2026-11-05 | Рабочий GitHub-аккаунт и автор коммитов — `Wo1DoS` | владелец | [integrations/github.md](integrations/github.md) |
+| 2026-11-05 | Создать оркестратор разработки: задачи из `tasks/` выполняются агентами автоматически, push и merge — только владелец | владелец | [ADR-0004](architecture/decisions/ADR-0004-dev-orchestrator.md) |
