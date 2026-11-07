@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Chat } from "@/components/Chat";
 import { TopicGrid } from "@/components/TopicGrid";
 import { isLocale, defaultLocale } from "@/i18n/routing";
 import { loadTopics } from "@/lib/content/load";
@@ -15,7 +16,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="mt-2 text-black/70 dark:text-white/70">{t("tagline")}</p>
       </section>
-      {/* Место для чата (задача 7). */}
+      <Chat />
       <section>
         <h2 className="mb-4 text-xl font-semibold">{tTopics("heading")}</h2>
         <TopicGrid topics={loadTopics(locale)} />
