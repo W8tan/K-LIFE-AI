@@ -25,3 +25,4 @@ sources:
 | 2026-11-05 | Локальный репозиторий подключён к `Wo1DoS/K-Life-AI`, выполнен первый push `main` | владелец | [integrations/github.md](integrations/github.md) |
 | 2026-11-05 | Создать оркестратор разработки: задачи из `tasks/` выполняются агентами автоматически, push и merge — только владелец | владелец | [ADR-0004](architecture/decisions/ADR-0004-dev-orchestrator.md) |
 | 2026-11-05 | Рабочий GitHub-аккаунт — `W8tan`; основной репозиторий — `W8tan/K-LIFE-AI`, прежний `Wo1DoS/K-Life-AI` оставлен как remote `wo1dos` | владелец | [integrations/github.md](integrations/github.md) |
+| 2026-11-08 | Начать разработку: веб-MVP «работа и быт», ru/ko/en, справочник + чат, Next.js, Google Gemini (бесплатно), демо на localhost ≈ 2026-11-22 | владелец | [ADR-0005](architecture/decisions/ADR-0005-web-mvp-nextjs-gemini.md) |

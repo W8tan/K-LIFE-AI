@@ -28,6 +28,7 @@ sources:
 | [decisions-log.md](decisions-log.md) | Хронология принятых решений |
 | [integrations/github.md](integrations/github.md) | Состояние интеграции с GitHub |
 | [integrations/ai-agents.md](integrations/ai-agents.md) | Состояние подключения AI-агентов |
+| [integrations/gemini.md](integrations/gemini.md) | Состояние подключения Google Gemini API |
 | [_templates/entry.md](_templates/entry.md) | Шаблон нового документа |
 
 ## Обязательный формат

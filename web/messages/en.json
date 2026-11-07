@@ -1,0 +1,44 @@
+{
+  "app": {
+    "title": "K-Life AI",
+    "tagline": "A helper for foreigners in Korea: work and daily life"
+  },
+  "nav": {
+    "language": "Language"
+  },
+  "topics": {
+    "heading": "Guide",
+    "work": "Work",
+    "life": "Daily life",
+    "empty": "Guide articles are coming soon."
+  },
+  "article": {
+    "sources": "Sources",
+    "checked": "Checked {date}",
+    "disclaimer": "This is general information, not legal advice. Rules change — confirm with the Immigration Contact Center 1345.",
+    "back": "← All topics",
+    "status": {
+      "draft": "Draft: not yet reviewed by a person",
+      "verified": "Reviewed by the project owner"
+    }
+  },
+  "chat": {
+    "heading": "Ask a question",
+    "placeholder": "For example: can I work part-time on a D-2 visa?",
+    "send": "Send",
+    "typing": "Typing…",
+    "privacy": "Do not enter personal data: ARC, passport or phone numbers.",
+    "demoBadge": "demo mode",
+    "sourcesLabel": "Based on:",
+    "errors": {
+      "empty": "Please enter a question.",
+      "tooLong": "The question is too long — 1000 characters at most.",
+      "rateLimit": "Too many questions. Please wait a minute.",
+      "generic": "Could not get an answer. Please try again."
+    },
+    "fallback": {
+      "found": "Your question seems to be about: {topics}. Open the article for the rules and where to get help.",
+      "none": "I could not find this in the guide. Please contact the Immigration Contact Center 1345."
+    }
+  }
+}
