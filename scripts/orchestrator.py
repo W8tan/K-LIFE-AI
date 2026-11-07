@@ -56,6 +56,8 @@ class Task:
     depends_on: list[str] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
     max_attempts: int = 2
+    checks: list[str] = field(default_factory=lambda: ["default"])  # имена наборов из check_sets
+    profile: str = "default"  # профиль разрешений агента
     body: str = ""
     errors: list[str] = field(default_factory=list)
 
@@ -78,17 +80,35 @@ def load_config(root: Path) -> dict:
     return json.loads((root / CONFIG_PATH).read_text(encoding="utf-8"))
 
 
+def _is_command(value) -> bool:
+    return isinstance(value, list) and bool(value) and all(isinstance(a, str) for a in value)
+
+
 def validate_config(config: dict) -> list[str]:
     errors = []
-    for key in ("base_branch", "worktrees_dir", "logs_dir", "checks", "agents"):
+    for key in ("base_branch", "worktrees_dir", "logs_dir", "check_sets", "agents"):
         if key not in config:
             errors.append(f"в настройках нет ключа {key}")
-    for check in config.get("checks", []):
-        if not isinstance(check, list) or not check:
-            errors.append(f"проверка должна быть непустым списком аргументов: {check!r}")
+    sets = config.get("check_sets", {})
+    if "default" not in sets:
+        errors.append("в check_sets нужен набор default")
+    for name, check_set in sets.items():
+        if not isinstance(check_set, dict) or not isinstance(check_set.get("checks"), list):
+            errors.append(f"набор проверок {name}: нужен список checks")
+            continue
+        for command in check_set["checks"] + check_set.get("setup", []):
+            if not _is_command(command):
+                errors.append(f"набор проверок {name}: команда должна быть непустым списком строк: {command!r}")
     for agent_id, agent in config.get("agents", {}).items():
-        if not isinstance(agent.get("command"), list) or not agent["command"]:
+        if not _is_command(agent.get("command")):
             errors.append(f"агент {agent_id}: command должен быть непустым списком")
+        profiles = agent.get("profiles")
+        if profiles is not None:
+            if "default" not in profiles:
+                errors.append(f"агент {agent_id}: в profiles нужен профиль default")
+            for name, profile in profiles.items():
+                if not isinstance(profile.get("args"), list):
+                    errors.append(f"агент {agent_id}: у профиля {name} нужен список args")
     return errors
 
 
@@ -168,6 +188,9 @@ class Orchestrator:
         task.type = str(meta.get("type") or "")
         task.depends_on = meta.get("depends_on") if isinstance(meta.get("depends_on"), list) else []
         task.files = meta.get("files") if isinstance(meta.get("files"), list) else []
+        if isinstance(meta.get("checks"), list) and meta["checks"]:
+            task.checks = meta["checks"]
+        task.profile = str(meta.get("profile") or "default")
 
         if meta.get("id") != path.stem:
             task.errors.append(f"id '{meta.get('id')}' должен совпадать с именем файла '{path.stem}'")
@@ -194,6 +217,11 @@ class Orchestrator:
             task.errors.append(f"агент '{task.agent}' не проверен (нужен status: verified в реестре)")
         elif task.agent not in self.config["agents"]:
             task.errors.append(f"для агента '{task.agent}' нет команды в agents/orchestrator.json")
+        elif task.profile not in self.config["agents"][task.agent].get("profiles", {"default": {}}):
+            task.errors.append(f"у агента '{task.agent}' нет профиля '{task.profile}'")
+        unknown = [c for c in task.checks if c not in self.config["check_sets"]]
+        if unknown:
+            task.errors.append(f"неизвестные наборы проверок: {', '.join(unknown)}")
         rel_path = path.relative_to(self.root).as_posix()
         base = self.config["base_branch"]
         if self.git("cat-file", "-e", f"{base}:{rel_path}", check=False).returncode != 0:
@@ -274,9 +302,30 @@ class Orchestrator:
             raise OrchestratorError(f"команда не найдена: {cmd[0]}")
         return [resolved or cmd[0], *cmd[1:]]
 
+    def task_check_sets(self, task: Task) -> list[str]:
+        return list(task.checks)
+
+    def _set_commands(self, task: Task, key: str) -> list[list[str]]:
+        return [cmd for name in task.checks for cmd in self.config["check_sets"][name].get(key, [])]
+
+    def task_checks(self, task: Task) -> list[list[str]]:
+        return self._set_commands(task, "checks")
+
+    def task_setup(self, task: Task) -> list[list[str]]:
+        return self._set_commands(task, "setup")
+
+    def _profile(self, task: Task) -> dict:
+        return self.config["agents"][task.agent].get("profiles", {}).get(task.profile, {})
+
+    def agent_command(self, task: Task) -> list[str]:
+        """Команда агента: базовая часть + аргументы профиля разрешений задачи."""
+        return list(self.config["agents"][task.agent]["command"]) + list(self._profile(task).get("args", []))
+
     def build_prompt(self, task: Task, branch: str, feedback: str = "") -> str:
-        checks = "\n".join("  " + _display(c) for c in self.config["checks"])
+        checks = "\n".join("  " + _display(c) for c in self.task_checks(task))
         files = "\n".join(f"  - {f}" for f in task.files)
+        note = self._profile(task).get("prompt_note", "")
+        network = note if note else "Не используй сеть"
         prompt = f"""Ты работаешь в проекте K-Life AI как агент `{task.agent}` под управлением оркестратора.
 Текущая папка — отдельный git worktree, ветка `{branch}`.
 
@@ -287,7 +336,7 @@ class Orchestrator:
 {files}
 - Не выполняй git commit, push, merge и не переключай ветки: коммит сделает оркестратор,
   а push и merge — только владелец проекта.
-- Не используй сеть и не добавляй зависимости без указания в задаче.
+- {network}. Не добавляй зависимости без указания в задаче.
 - После твоей работы оркестратор сам запустит проверки (запускать их самому не нужно,
   при ошибках ты получишь их вывод и ещё попытку):
 {checks}
@@ -317,16 +366,22 @@ class Orchestrator:
                 i += 1
         return sorted(files)
 
-    def _run_checks(self, worktree: Path, log) -> str:
+    def _run_commands(self, commands: list[list[str]], worktree: Path, log, title: str,
+                      stop_on_failure: bool = False) -> str:
+        """Запускает команды в worktree; возвращает описание провалов (пусто — всё прошло)."""
         failures = []
-        for check in self.config["checks"]:
-            cmd = self._command(check)
-            proc = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace")
-            output = (proc.stdout or "") + (proc.stderr or "")
-            log.write(f"\n### Проверка: {_display(check)} -> код {proc.returncode}\n{output}\n")
-            if proc.returncode != 0:
-                failures.append(f"$ {_display(check)} (код {proc.returncode})\n{_tail(output, TAIL // 2)}")
+        for command in commands:
+            try:
+                proc = subprocess.run(self._command(command), cwd=worktree, capture_output=True, text=True,
+                                      encoding="utf-8", errors="replace")
+                code, output = proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+            except OrchestratorError as exc:
+                code, output = -1, str(exc)
+            log.write(f"\n### {title}: {_display(command)} -> код {code}\n{output}\n")
+            if code != 0:
+                failures.append(f"$ {_display(command)} (код {code})\n{_tail(output, TAIL // 2)}")
+                if stop_on_failure:
+                    break
         return "\n\n".join(failures)
 
     def _update_run(self, run_id: str, **fields) -> None:
@@ -345,15 +400,19 @@ class Orchestrator:
         branch = self.branch_name(task)
         worktree = self.worktree_path(task.id)
         agent_cfg = self.config["agents"][task.agent]
+        checks = self.task_checks(task)
+        setup = self.task_setup(task)
         if dry_run:
             return RunResult(task.id, "dry-run", branch, summary=(
                 f"ветка {branch} от {self.config['base_branch']}, worktree {worktree}\n"
-                f"агент: {' '.join(agent_cfg['command'])}\n\n" + self.build_prompt(task, branch)))
+                f"профиль: {task.profile}; наборы проверок: {', '.join(task.checks)}\n"
+                + "".join(f"подготовка: {_display(c)}\n" for c in setup)
+                + f"агент: {' '.join(self.agent_command(task))}\n\n" + self.build_prompt(task, branch)))
         if worktree.exists():
             raise OrchestratorError(f"папка {worktree} уже существует — выполните reset {task.id}")
         if self._branch_exists(branch):
             raise OrchestratorError(f"ветка {branch} уже существует — выполните reset {task.id}")
-        command = self._command(agent_cfg["command"])
+        command = self._command(self.agent_command(task))
 
         worktree.parent.mkdir(parents=True, exist_ok=True)
         self.git("worktree", "add", "-q", "-b", branch, str(worktree), self.config["base_branch"])
@@ -372,7 +431,12 @@ class Orchestrator:
 
         feedback, agent_output, changed, attempt, success = "", "", [], 0, False
         with log_path.open("w", encoding="utf-8") as log:
-            for attempt in range(1, task.max_attempts + 1):
+            # Подготовка (например, npm ci) — один раз, до агента. Провал — сразу конец запуска.
+            setup_failures = self._run_commands(setup, worktree, log, "Подготовка", stop_on_failure=True)
+            if setup_failures:
+                feedback = "Подготовка worktree не удалась (агент не запускался):\n\n" + setup_failures
+            attempts_range = range(1, task.max_attempts + 1) if not setup_failures else range(0)
+            for attempt in attempts_range:
                 prompt = self.build_prompt(task, branch, feedback)
                 log.write(f"## Попытка {attempt}\n\n### Промпт\n{prompt}\n")
                 env = {**os.environ, **self.extra_env, "KLIFE_TASK_ID": task.id, "KLIFE_ATTEMPT": str(attempt)}
@@ -399,7 +463,7 @@ class Orchestrator:
                     feedback = ("Изменены файлы вне разрешённого списка (верни их в исходное состояние): "
                                 + ", ".join(outside))
                     continue
-                failures = self._run_checks(worktree, log)
+                failures = self._run_commands(checks, worktree, log, "Проверка")
                 if failures:
                     feedback = "Проверки не пройдены:\n\n" + failures
                     continue
@@ -414,11 +478,14 @@ class Orchestrator:
             return RunResult(task.id, "failed", branch, attempt, None, changed, summary)
 
         summary = _tail(agent_output)
-        self._write_handoff(task, branch, worktree, attempt, changed, summary)
-        self.git("add", "-A", cwd=worktree)
+        handoff = self._write_handoff(task, branch, worktree, attempt, changed, summary)
+        # В коммит идут только файлы агента (проверенные на границы) и handoff,
+        # а не побочные результаты проверок (сборка, кэш).
+        self.git("add", "-A", "--", *changed, handoff, cwd=worktree)
         message = (f"{task.type}({task.id}): {task.title}\n\n"
-                   f"Задача: tasks/{task.id}.md\nАгент: {task.agent}, попыток: {attempt}\n"
-                   f"Проверки пройдены: {'; '.join(_display(c) for c in self.config['checks'])}\n\n"
+                   f"Задача: tasks/{task.id}.md\nАгент: {task.agent} (профиль {task.profile}), "
+                   f"попыток: {attempt}\n"
+                   f"Проверки пройдены: {'; '.join(_display(c) for c in checks)}\n\n"
                    f"Создано оркестратором (scripts/orchestrator.py), ожидает ревью владельца.\n")
         if agent_cfg.get("commit_trailer"):
             message += f"\n{agent_cfg['commit_trailer']}\n"
@@ -430,10 +497,11 @@ class Orchestrator:
         return RunResult(task.id, "succeeded", branch, attempt, sha, changed, summary)
 
     def _write_handoff(self, task: Task, branch: str, worktree: Path, attempts: int,
-                       changed: list[str], summary: str) -> None:
+                       changed: list[str], summary: str) -> str:
+        """Пишет handoff-запись в worktree и возвращает её путь относительно корня worktree."""
         today = dt.date.today().isoformat()
         files = "\n".join(f"- `{f}`" for f in changed)
-        checks = "\n".join(f"- `{_display(c)}` — пройдено" for c in self.config["checks"])
+        checks = "\n".join(f"- `{_display(c)}` — пройдено" for c in self.task_checks(task))
         text = f"""---
 status: open
 from: {task.agent}
@@ -473,9 +541,11 @@ branch: {branch}
 
 1. Ревью ветки `{branch}`, затем push и Pull Request — по решению владельца.
 """
-        path = worktree / "handoff" / f"{today}-{task.agent}-{task.id}.md"
+        rel_path = f"handoff/{today}-{task.agent}-{task.id}.md"
+        path = worktree / rel_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
+        return rel_path
 
     def reset(self, task_id: str, force: bool = False) -> None:
         """Убирает worktree и ветку задачи, отменяет её запуски, чтобы задачу можно было запустить заново."""

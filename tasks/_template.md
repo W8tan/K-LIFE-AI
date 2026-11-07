@@ -7,6 +7,9 @@ type: docs
 depends_on:
 files:
   - docs/example.md
+checks:
+  - default
+profile: default
 max_attempts: 2
 ---
 
@@ -20,6 +23,10 @@ max_attempts: 2
   type         — feat | fix | docs | kb | chore | refactor | test
   depends_on   — id задач, ветки которых должны быть уже влиты в main (список "  - id")
   files        — какие файлы агенту разрешено менять (шаблоны fnmatch, * совпадает и с "/")
+  checks       — наборы проверок из agents/orchestrator.json: default (validate + Python-тесты),
+                 web (npm ci, затем lint, test, build в web/); можно несколько
+  profile      — разрешения агента: default (без интернета) или content (чтение только
+                 официальных сайтов Кореи — для статей справочника)
   max_attempts — сколько раз агент может исправлять работу после проваленных проверок
 
 Подробнее: docs/orchestrator.md

@@ -23,6 +23,8 @@ FAKE_AGENT = textwrap.dedent('''
     import os, sys
     from pathlib import Path
     prompt = sys.stdin.read()
+    if os.environ.get("FAKE_ARGS_FILE"):
+        Path(os.environ["FAKE_ARGS_FILE"]).write_text(" ".join(sys.argv[1:]), encoding="utf-8")
     Path("prompt-seen.txt").write_text(prompt, encoding="utf-8") if os.environ.get("FAKE_SAVE_PROMPT") else None
     mode = os.environ.get("FAKE_MODE", "ok")
     attempt = int(os.environ["KLIFE_ATTEMPT"])
@@ -50,17 +52,31 @@ CHECK = ("import sys; from pathlib import Path; p = Path('docs/result.md'); "
          "print('ПРОВЕРКА_НЕ_ПРОЙДЕНА' if bad else 'ok'); sys.exit(1 if bad else 0)")
 
 
+# Подготовка (setup): считает свои запуски во внешнем файле.
+SETUP = ("from pathlib import Path; p = Path(r'{counter}'); "
+         "p.write_text(str(int(p.read_text()) + 1 if p.exists() else 1))")
+
+# Проверка, которая оставляет в worktree побочный файл (как сборка .next/): его нельзя коммитить.
+ARTIFACT_CHECK = "from pathlib import Path; Path('build-output.txt').write_text('x')"
+
+
 def git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
                           encoding="utf-8").stdout.strip()
 
 
 def task_md(task_id: str, *, status: str = "ready", agent: str = "fake", deps=(), files=("docs/*",),
-            attempts: int = 2) -> str:
+            attempts: int = 2, checks=None, profile: str | None = None) -> str:
     dep_lines = "".join(f"  - {d}\n" for d in deps)
     file_lines = "".join(f"  - {f}\n" for f in files)
+    extra = ""
+    if checks is not None:
+        extra += "checks:\n" + "".join(f"  - {c}\n" for c in checks)
+    if profile is not None:
+        extra += f"profile: {profile}\n"
     return (f"---\nid: {task_id}\ntitle: Задача {task_id}\nstatus: {status}\nagent: {agent}\ntype: docs\n"
-            f"depends_on:\n{dep_lines}files:\n{file_lines}max_attempts: {attempts}\n---\n\n## Цель\n\nТекст {task_id}.\n")
+            f"depends_on:\n{dep_lines}files:\n{file_lines}{extra}max_attempts: {attempts}\n---\n\n"
+            f"## Цель\n\nТекст {task_id}.\n")
 
 
 @unittest.skipUnless(shutil.which("git"), "git не найден")
@@ -90,9 +106,21 @@ class OrchestratorTests(unittest.TestCase):
             "base_branch": "main",
             "worktrees_dir": "data/worktrees",
             "logs_dir": "data/orchestrator/logs",
-            "checks": [["{python}", "-c", CHECK]],
+            "check_sets": {
+                "default": {"checks": [["{python}", "-c", CHECK]]},
+                "strict": {"checks": [["{python}", "-c", "print('STRICT_FAIL'); raise SystemExit(1)"]]},
+                "with-setup": {
+                    "setup": [["{python}", "-c", SETUP.format(counter=str(self.tmp / "setup-count.txt"))]],
+                    "checks": [["{python}", "-c", CHECK]]},
+                "broken-setup": {"setup": [["{python}", "-c", "print('SETUP_BROKEN'); raise SystemExit(2)"]],
+                                 "checks": [["{python}", "-c", CHECK]]},
+                "makes-artifact": {"checks": [["{python}", "-c", ARTIFACT_CHECK]]},
+            },
             "agents": {"fake": {"command": [sys.executable, str(agent_file)], "timeout_sec": 60,
-                                "commit_trailer": "Co-Authored-By: Fake <fake@example.org>"},
+                                "commit_trailer": "Co-Authored-By: Fake <fake@example.org>",
+                                "profiles": {"default": {"args": ["--profile-default"]},
+                                             "content": {"args": ["--profile-content"],
+                                                         "prompt_note": "Разрешено читать только сайты: example.go.kr"}}},
                        "draft-agent": {"command": [sys.executable, str(agent_file)]}},
         }
         self.db = self.tmp / "test.db"
@@ -268,14 +296,106 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(git(bare, "branch", "--list"), "", "оркестратор не должен ничего отправлять в remote")
 
 
+    # --- наборы проверок, подготовка, профили ---
+
+    def test_task_uses_its_check_sets(self):
+        self.add_task("t1", checks=["default", "strict"], attempts=1)
+        o = self.orch({"FAKE_MODE": "ok"})
+        result = o.run_task(o.load_tasks()["t1"])
+        self.assertEqual(result.status, "failed")
+        self.assertIn("STRICT_FAIL", result.summary)
+
+    def test_default_check_set_when_not_specified(self):
+        self.add_task("t1")
+        o = self.orch({"FAKE_MODE": "ok"})
+        self.assertEqual(o.task_check_sets(o.load_tasks()["t1"]), ["default"])
+        self.assertEqual(o.run_task(o.load_tasks()["t1"]).status, "succeeded")
+
+    def test_unknown_check_set_or_profile_is_invalid(self):
+        self.add_task("t1", checks=["nope"])
+        self.add_task("t2", profile="nope")
+        states = self.orch().task_states()
+        self.assertEqual(states["t1"][0], "invalid")
+        self.assertIn("nope", states["t1"][1])
+        self.assertEqual(states["t2"][0], "invalid")
+        self.assertIn("nope", states["t2"][1])
+
+    def test_setup_runs_once_before_agent(self):
+        self.add_task("t1", checks=["with-setup"], attempts=2)
+        o = self.orch({"FAKE_MODE": "fix_on_retry"})
+        result = o.run_task(o.load_tasks()["t1"])
+        self.assertEqual((result.status, result.attempts), ("succeeded", 2), result.summary)
+        self.assertEqual((self.tmp / "setup-count.txt").read_text(), "1")
+
+    def test_setup_failure_fails_without_running_agent(self):
+        self.add_task("t1", checks=["broken-setup"])
+        args_file = self.tmp / "args.txt"
+        o = self.orch({"FAKE_MODE": "ok", "FAKE_ARGS_FILE": str(args_file)})
+        result = o.run_task(o.load_tasks()["t1"])
+        self.assertEqual((result.status, result.attempts), ("failed", 0))
+        self.assertIn("SETUP_BROKEN", result.summary)
+        self.assertFalse(args_file.exists(), "агент не должен запускаться после провала подготовки")
+
+    def test_files_created_by_checks_are_not_committed(self):
+        self.add_task("t1", checks=["makes-artifact"])
+        o = self.orch({"FAKE_MODE": "ok"})
+        result = o.run_task(o.load_tasks()["t1"])
+        self.assertEqual(result.status, "succeeded", result.summary)
+        files = git(self.root, "show", "--name-only", "--format=", result.branch).splitlines()
+        self.assertIn("docs/result.md", files)
+        self.assertNotIn("build-output.txt", files)
+
+    def test_profile_args_and_prompt_note(self):
+        self.add_task("t1", profile="content")
+        self.add_task("t2", files=("other/*",))
+        args_file = self.tmp / "args.txt"
+        o = self.orch({"FAKE_MODE": "ok", "FAKE_ARGS_FILE": str(args_file), "FAKE_SAVE_PROMPT": "1"})
+        o.run_task(o.load_tasks()["t1"])
+        self.assertEqual(args_file.read_text(encoding="utf-8"), "--profile-content")
+        prompt = (o.worktree_path("t1") / "prompt-seen.txt").read_text(encoding="utf-8")
+        self.assertIn("example.go.kr", prompt)
+        o.run_task(o.load_tasks()["t2"])
+        self.assertEqual(args_file.read_text(encoding="utf-8"), "--profile-default")
+
+    def test_dry_run_shows_profile_command(self):
+        self.add_task("t1", profile="content")
+        o = self.orch()
+        summary = o.run_task(o.load_tasks()["t1"], dry_run=True).summary
+        self.assertIn("--profile-content", summary)
+
+
 class ConfigTests(unittest.TestCase):
     def test_project_config_is_valid(self):
         config = orchestrator.load_config(orchestrator.ROOT)
         self.assertEqual(orchestrator.validate_config(config), [])
         self.assertIn("claude-code", config["agents"])
-        command = " ".join(config["agents"]["claude-code"]["command"])
-        self.assertNotIn("bypassPermissions", command)
-        self.assertNotIn("dangerously", command)
+        agent = config["agents"]["claude-code"]
+        commands = [" ".join(agent["command"])] + [" ".join(p["args"]) for p in agent["profiles"].values()]
+        for command in commands:
+            self.assertNotIn("bypassPermissions", command)
+            self.assertNotIn("dangerously", command)
+
+    def test_project_config_sets_and_profiles(self):
+        config = orchestrator.load_config(orchestrator.ROOT)
+        self.assertIn("web", config["check_sets"])
+        profiles = config["agents"]["claude-code"]["profiles"]
+        self.assertEqual(set(profiles), {"default", "content"})
+        default_args = profiles["default"]["args"]
+        self.assertIn("WebFetch", default_args, "в обычном профиле интернет запрещён")
+        content_args = profiles["content"]["args"]
+        fetch_rules = [a for a in content_args if a.startswith("WebFetch")]
+        self.assertTrue(fetch_rules)
+        self.assertTrue(all(a.startswith("WebFetch(domain:") for a in fetch_rules),
+                        "в профиле справочника — только конкретные домены")
+        self.assertIn("WebSearch", content_args, "поиск по всему интернету запрещён и для справочника")
+
+    def test_config_validation_errors(self):
+        self.assertTrue(orchestrator.validate_config({"base_branch": "main", "worktrees_dir": "w",
+                                                      "logs_dir": "l", "agents": {}, "check_sets": {}}))
+        bad_profile = {"base_branch": "main", "worktrees_dir": "w", "logs_dir": "l",
+                       "check_sets": {"default": {"checks": [["x"]]}},
+                       "agents": {"a": {"command": ["x"], "profiles": {"content": {"args": []}}}}}
+        self.assertTrue(any("default" in e for e in orchestrator.validate_config(bad_profile)))
 
 
 if __name__ == "__main__":
