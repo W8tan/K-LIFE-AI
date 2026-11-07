@@ -1,0 +1,119 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { CONTENT_DIR, loadTopic, loadTopics, renderMarkdown } from "@/lib/content/load";
+import { CONTENT_COMPLETE, OFFICIAL_DOMAINS, TOPIC_SLUGS, type Topic } from "@/lib/content/topics";
+import { isOfficialUrl, validateTopicSet } from "@/lib/content/validate";
+import { locales, type Locale } from "@/i18n/routing";
+
+const FIXTURES = path.join(__dirname, "fixtures", "content");
+
+function sampleSet(): Record<Locale, Topic> {
+  const set = {} as Record<Locale, Topic>;
+  for (const locale of locales) {
+    const topic = loadTopic(locale, "sample-topic", FIXTURES);
+    if (!topic) throw new Error(`fixture missing: ${locale}`);
+    set[locale] = topic;
+  }
+  return set;
+}
+
+describe("loading articles", () => {
+  it("parses frontmatter and body", () => {
+    const topic = loadTopic("ru", "sample-topic", FIXTURES)!;
+    expect(topic.title).toBe("Пример темы");
+    expect(topic.category).toBe("life");
+    expect(topic.keywords).toEqual(["пример", "аренда"]);
+    expect(topic.checked).toBe("2026-11-08"); // строка, а не Date из YAML
+    expect(topic.sources).toHaveLength(2);
+    expect(topic.bodyMarkdown).toContain("## Что делать");
+  });
+
+  it("returns null for a missing topic or locale", () => {
+    expect(loadTopic("ru", "no-such-topic", FIXTURES)).toBeNull();
+  });
+
+  it("loads only topics from TOPIC_SLUGS, in their order", () => {
+    // sample-topic не входит в TOPIC_SLUGS — loadTopics его не показывает
+    expect(loadTopics("ru", FIXTURES)).toEqual([]);
+  });
+
+  it("renders markdown to html", () => {
+    expect(renderMarkdown("## Заголовок\n\n- пункт")).toContain("<h2");
+  });
+});
+
+describe("validating articles", () => {
+  it("accepts a valid set", () => {
+    expect(validateTopicSet("sample-topic", sampleSet())).toEqual([]);
+  });
+
+  it("reports a missing locale", () => {
+    const { en: _en, ...rest } = sampleSet();
+    expect(validateTopicSet("sample-topic", rest).join()).toContain("missing locale en");
+  });
+
+  it("reports different sources between locales", () => {
+    const set = sampleSet();
+    set.en = { ...set.en, sources: [set.en.sources[0]] };
+    expect(validateTopicSet("sample-topic", set).join()).toContain("sources differ");
+  });
+
+  it("reports a non-official source", () => {
+    const set = sampleSet();
+    for (const locale of locales) {
+      set[locale] = { ...set[locale], sources: [...set[locale].sources, { title: "x", url: "https://example.com/x" }] };
+    }
+    expect(validateTopicSet("sample-topic", set).join()).toContain("not official");
+  });
+
+  it("checks official domains including www and subdomains", () => {
+    expect(isOfficialUrl("https://www.hikorea.go.kr/info")).toBe(true);
+    expect(isOfficialUrl("https://hikorea.go.kr")).toBe(true);
+    expect(isOfficialUrl("https://evil-hikorea.go.kr.example.com")).toBe(false);
+    expect(isOfficialUrl("http://www.hikorea.go.kr")).toBe(false); // только https
+    expect(isOfficialUrl("not a url")).toBe(false);
+  });
+
+  it("reports a bad checked date and empty keywords", () => {
+    const set = sampleSet();
+    set.ru = { ...set.ru, checked: "8 ноября", keywords: [] };
+    const errors = validateTopicSet("sample-topic", set).join();
+    expect(errors).toContain("checked");
+    expect(errors).toContain("keywords");
+  });
+
+  it("reports a missing required section", () => {
+    const set = sampleSet();
+    set.ru = { ...set.ru, bodyMarkdown: set.ru.bodyMarkdown.replace("## Что делать", "## Иное") };
+    expect(validateTopicSet("sample-topic", set).join()).toContain("section");
+  });
+
+  it("reports slug or locale mismatch in frontmatter", () => {
+    const set = sampleSet();
+    set.ko = { ...set.ko, locale: "en" as Locale };
+    expect(validateTopicSet("sample-topic", set).join()).toContain("locale");
+  });
+});
+
+describe("real guide content", () => {
+  it("has 15 official domains matching the content profile", () => {
+    expect(OFFICIAL_DOMAINS).toHaveLength(15);
+  });
+
+  for (const slug of TOPIC_SLUGS) {
+    const dir = path.join(CONTENT_DIR, "topics", slug);
+    it.runIf(existsSync(dir))(`topic ${slug} is valid`, () => {
+      const set: Partial<Record<Locale, Topic>> = {};
+      for (const locale of locales) {
+        const topic = loadTopic(locale, slug);
+        if (topic) set[locale] = topic;
+      }
+      expect(validateTopicSet(slug, set)).toEqual([]);
+    });
+  }
+
+  it.runIf(CONTENT_COMPLETE)("all 8 topics present in 3 locales", () => {
+    for (const locale of locales) expect(loadTopics(locale)).toHaveLength(TOPIC_SLUGS.length);
+  });
+});
