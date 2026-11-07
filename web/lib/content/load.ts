@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { marked } from "marked";
 import type { Locale } from "@/i18n/routing";
+import { renderSafeMarkdown } from "./links";
 import { TOPIC_SLUGS, type Topic, type TopicSource } from "./topics";
 
 /** Папка справочника: web/content. */
@@ -46,7 +46,7 @@ export function loadTopics(locale: Locale, dir: string = CONTENT_DIR): Topic[] {
   return TOPIC_SLUGS.map((slug) => loadTopic(locale, slug, dir)).filter((t): t is Topic => t !== null);
 }
 
-/** Markdown статьи → HTML. Содержимое — наше, из репозитория. */
+/** Markdown статьи → безопасный HTML (без сырого HTML и опасных ссылок). */
 export function renderMarkdown(markdown: string): string {
-  return marked.parse(markdown, { async: false });
+  return renderSafeMarkdown(markdown);
 }

@@ -3,23 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import type { ChatAnswer, ChatErrorCode, ChatSource, ChatTurn } from "@/lib/chat/types";
-import { MAX_HISTORY, MAX_MESSAGE_LENGTH } from "@/lib/chat/types";
+import { historyForRequest } from "@/lib/chat/history";
+import type { ChatAnswer, ChatErrorCode, ChatSource } from "@/lib/chat/types";
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat/types";
 
 type Message =
   | { kind: "user"; text: string }
   | { kind: "answer"; text: string; sources: ChatSource[]; demo: boolean }
   | { kind: "error"; code: ChatErrorCode | "generic" };
-
-/** Последние MAX_HISTORY реплик диалога для уточняющих вопросов (ошибки не отправляются). */
-function historyOf(messages: Message[]): ChatTurn[] {
-  const turns: ChatTurn[] = [];
-  for (const m of messages) {
-    if (m.kind === "user") turns.push({ role: "user", text: m.text });
-    if (m.kind === "answer") turns.push({ role: "model", text: m.text });
-  }
-  return turns.slice(-MAX_HISTORY);
-}
 
 export function Chat() {
   const t = useTranslations("chat");
@@ -41,7 +32,7 @@ export function Chat() {
       setMessages((m) => [...m, { kind: "error", code: "empty" }]);
       return;
     }
-    const history = historyOf(messages);
+    const history = historyForRequest(messages);
     setMessages((m) => [...m, { kind: "user", text }]);
     setInput("");
     setBusy(true);

@@ -1,4 +1,5 @@
 import { locales, type Locale } from "@/i18n/routing";
+import { isSafeHref, markdownHrefs } from "./links";
 import { OFFICIAL_DOMAINS, REQUIRED_SECTIONS, type Topic } from "./topics";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -50,6 +51,9 @@ export function validateTopicSet(slug: string, byLocale: Partial<Record<Locale, 
     }
     // Markdown статьи выводится как HTML: сырой HTML (скрипты, обработчики) в статье запрещён.
     if (RAW_HTML_RE.test(topic.bodyMarkdown)) errors.push(`${where}: raw HTML is not allowed in the article body`);
+    for (const href of markdownHrefs(topic.bodyMarkdown)) {
+      if (!isSafeHref(href)) errors.push(`${where}: unsafe link ${href}`);
+    }
     for (const section of REQUIRED_SECTIONS[locale]) {
       if (!hasSection(topic.bodyMarkdown, section)) errors.push(`${where}: missing section '## ${section}'`);
     }

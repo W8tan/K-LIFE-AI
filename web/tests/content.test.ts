@@ -41,6 +41,17 @@ describe("loading articles", () => {
   it("renders markdown to html", () => {
     expect(renderMarkdown("## Заголовок\n\n- пункт")).toContain("<h2");
   });
+
+  it("drops raw HTML and unsafe link schemes when rendering (defence even without tests)", () => {
+    const html = renderMarkdown(
+      '<script>alert(1)</script>\n\nтекст <img src=x onerror="x()"> [a](javascript:alert(1)) ![i](data:text/html,x) [ok](https://www.hikorea.go.kr/)',
+    );
+    expect(html).not.toContain("<script");
+    expect(html).not.toContain("onerror");
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("data:text/html");
+    expect(html).toContain('href="https://www.hikorea.go.kr/"');
+  });
 });
 
 describe("validating articles", () => {
@@ -96,6 +107,23 @@ describe("validating articles", () => {
     expect(validateTopicSet("sample-topic", set).join()).toContain("raw HTML");
     set.ru = { ...set.ru, bodyMarkdown: "## Кратко\n\nСумма < 100 000 вон и a < b — не HTML." };
     expect(validateTopicSet("sample-topic", set).join()).not.toContain("raw HTML");
+  });
+
+  it("rejects links with unsafe schemes in the article body", () => {
+    const set = sampleSet();
+    set.ru = { ...set.ru, bodyMarkdown: set.ru.bodyMarkdown + "\n\n[нажми](javascript:alert(1)) ![i](data:text/html,x)" };
+    const errors = validateTopicSet("sample-topic", set).join();
+    expect(errors).toContain("unsafe link");
+    expect(errors).toContain("javascript:");
+  });
+
+  it("allows https, mailto, tel and relative links", () => {
+    const set = sampleSet();
+    set.ru = {
+      ...set.ru,
+      bodyMarkdown: set.ru.bodyMarkdown + "\n\n[a](https://www.hikorea.go.kr/) [b](mailto:x@y.kr) [c](tel:1345) [d](/ru/topics/x) [e](#top)",
+    };
+    expect(validateTopicSet("sample-topic", set).join()).not.toContain("unsafe link");
   });
 
   it("reports slug or locale mismatch in frontmatter", () => {
