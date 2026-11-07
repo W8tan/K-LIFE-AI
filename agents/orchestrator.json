@@ -1,26 +1,70 @@
 {
-  "schema_version": 1,
-  "note": "Настройки scripts/orchestrator.py. {python} заменяется на интерпретатор, которым запущен оркестратор. Промпт передаётся агенту через stdin. См. docs/orchestrator.md.",
+  "schema_version": 2,
+  "note": "Настройки scripts/orchestrator.py. {python} заменяется на интерпретатор, которым запущен оркестратор. Промпт передаётся агенту через stdin. Задача выбирает наборы проверок (checks) и профиль разрешений (profile). См. docs/orchestrator.md.",
   "base_branch": "main",
   "worktrees_dir": "data/worktrees",
   "logs_dir": "data/orchestrator/logs",
-  "checks": [
-    ["{python}", "scripts/validate.py"],
-    ["{python}", "-m", "unittest", "discover", "-s", "tests"]
-  ],
+  "check_sets": {
+    "default": {
+      "checks": [
+        ["{python}", "scripts/validate.py"],
+        ["{python}", "-m", "unittest", "discover", "-s", "tests"]
+      ]
+    },
+    "web": {
+      "setup": [
+        ["npm", "--prefix", "web", "ci", "--no-audit", "--no-fund"]
+      ],
+      "checks": [
+        ["npm", "--prefix", "web", "run", "lint"],
+        ["npm", "--prefix", "web", "test"],
+        ["npm", "--prefix", "web", "run", "build"]
+      ]
+    }
+  },
   "agents": {
     "claude-code": {
       "command": [
         "claude", "-p",
         "--output-format", "text",
-        "--permission-mode", "acceptEdits",
-        "--allowedTools", "Read", "Edit", "Write", "Glob", "Grep",
-        "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
-        "--disallowedTools", "Bash(git push*)", "Bash(git commit*)", "Bash(git checkout*)",
-        "Bash(git switch*)", "Bash(git merge*)", "Bash(git reset*)", "WebFetch", "WebSearch"
+        "--permission-mode", "acceptEdits"
       ],
       "timeout_sec": 1800,
-      "commit_trailer": "Co-Authored-By: Claude <noreply@anthropic.com>"
+      "commit_trailer": "Co-Authored-By: Claude <noreply@anthropic.com>",
+      "profiles": {
+        "default": {
+          "args": [
+            "--allowedTools", "Read", "Edit", "Write", "Glob", "Grep",
+            "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+            "--disallowedTools", "Bash(git push*)", "Bash(git commit*)", "Bash(git checkout*)",
+            "Bash(git switch*)", "Bash(git merge*)", "Bash(git reset*)", "WebFetch", "WebSearch"
+          ]
+        },
+        "content": {
+          "prompt_note": "Для фактов читай только официальные сайты Кореи из разрешённого списка (hikorea.go.kr, immigration.go.kr, moel.go.kr, minimumwage.go.kr, work.go.kr, eps.go.kr, studyinkorea.go.kr, nhis.or.kr, easylaw.go.kr, law.go.kr, gov.kr, molit.go.kr, fss.or.kr, police.go.kr, nfa.go.kr) — другие сайты и поиск в интернете недоступны. У каждого факта указывай URL источника и дату проверки",
+          "args": [
+            "--allowedTools", "Read", "Edit", "Write", "Glob", "Grep",
+            "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+            "WebFetch(domain:hikorea.go.kr)", "WebFetch(domain:www.hikorea.go.kr)",
+            "WebFetch(domain:immigration.go.kr)", "WebFetch(domain:www.immigration.go.kr)",
+            "WebFetch(domain:moel.go.kr)", "WebFetch(domain:www.moel.go.kr)",
+            "WebFetch(domain:minimumwage.go.kr)", "WebFetch(domain:www.minimumwage.go.kr)",
+            "WebFetch(domain:work.go.kr)", "WebFetch(domain:www.work.go.kr)",
+            "WebFetch(domain:eps.go.kr)", "WebFetch(domain:www.eps.go.kr)",
+            "WebFetch(domain:studyinkorea.go.kr)", "WebFetch(domain:www.studyinkorea.go.kr)",
+            "WebFetch(domain:nhis.or.kr)", "WebFetch(domain:www.nhis.or.kr)",
+            "WebFetch(domain:easylaw.go.kr)", "WebFetch(domain:www.easylaw.go.kr)",
+            "WebFetch(domain:law.go.kr)", "WebFetch(domain:www.law.go.kr)",
+            "WebFetch(domain:gov.kr)", "WebFetch(domain:www.gov.kr)",
+            "WebFetch(domain:molit.go.kr)", "WebFetch(domain:www.molit.go.kr)",
+            "WebFetch(domain:fss.or.kr)", "WebFetch(domain:www.fss.or.kr)",
+            "WebFetch(domain:police.go.kr)", "WebFetch(domain:www.police.go.kr)",
+            "WebFetch(domain:nfa.go.kr)", "WebFetch(domain:www.nfa.go.kr)",
+            "--disallowedTools", "Bash(git push*)", "Bash(git commit*)", "Bash(git checkout*)",
+            "Bash(git switch*)", "Bash(git merge*)", "Bash(git reset*)", "WebSearch"
+          ]
+        }
+      }
     }
   }
 }
