@@ -34,6 +34,12 @@ body {
   background-attachment: fixed;
 }
 
+/* Хангыль по умолчанию переносится по любому слогу — не разрываем слова (и в корейских вставках в ru/en) */
+h1, h2, h3, button, :lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

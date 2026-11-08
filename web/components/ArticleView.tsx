@@ -1,48 +1,101 @@
+import { ArrowLeft, CalendarCheck, ExternalLink, MessageCircleQuestion } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { TopicIcon } from "@/components/TopicIcon";
 import { Link } from "@/i18n/navigation";
 import { renderMarkdown } from "@/lib/content/load";
 import type { Topic } from "@/lib/content/topics";
 
+/** Делит текст статьи: первый раздел («Кратко») — отдельно, чтобы выделить его на показе. */
+function splitFirstSection(markdown: string): [string, string] {
+  const second = markdown.indexOf("\n## ", markdown.indexOf("## ") + 3);
+  return second === -1 ? [markdown, ""] : [markdown.slice(0, second), markdown.slice(second + 1)];
+}
+
+function domainOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 export async function ArticleView({ topic }: { topic: Topic }) {
   const t = await getTranslations("article");
   const verified = topic.status === "verified";
+  const count = topic.sources.length;
+  const [first, rest] = splitFirstSection(topic.bodyMarkdown);
+  const askHref = { pathname: "/", query: { q: t("askQuestion", { title: topic.title }) } };
+
   return (
-    <article>
-      <Link href="/" className="text-sm text-brand hover:underline">
-        {t("back")}
+    <article className="mx-auto max-w-[860px]">
+      <Link href="/" className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
+        <ArrowLeft size={16} aria-hidden />
+        {t("back").replace(/^←\s*/, "")}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">{topic.title}</h1>
-      <p className="mt-2 text-muted">{topic.summary}</p>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted">{t("checked", { date: topic.checked })}</span>
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
-            verified
-              ? "bg-tint-strong text-ink"
-              : "bg-amber-100 text-amber-900"
-          }`}
-        >
-          {t(verified ? "status.verified" : "status.draft")}
-        </span>
-      </p>
 
-      {/* Содержимое статей — наше, из репозитория (web/content), а не от пользователей. */}
-      <div className="article-body mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(topic.bodyMarkdown) }} />
+      <header className="mt-5 flex gap-5">
+        <TopicIcon slug={topic.slug} size="lg" />
+        <div>
+          <h1 className="text-[28px] font-bold leading-tight text-ink lg:text-[36px]">{topic.title}</h1>
+          <p className="mt-2 text-lg text-muted">{topic.summary}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-[0.8rem]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-muted ring-1 ring-line">
+              <CalendarCheck size={14} aria-hidden />
+              {t("checked", { date: topic.checked })}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1 font-medium ${verified ? "bg-tint-strong text-brand-dark" : "bg-amber-100 text-amber-900"}`}
+            >
+              {t(verified ? "status.verified" : "status.draft")}
+            </span>
+          </p>
+        </div>
+      </header>
 
-      <section className="mt-8 border-t border-line pt-4">
-        <h2 className="text-lg font-semibold">{t("sources")}</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-6 text-sm">
-          {topic.sources.map((source) => (
-            <li key={source.url} className="break-words">
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-brand underline">
-                {source.title}
+      {/* Содержимое статей — из репозитория (web/content); рендер безопасный: без сырого HTML и опасных ссылок. */}
+      <div
+        className="article-body mt-8 rounded-2xl bg-tint px-6 py-2 ring-1 ring-tint-strong"
+        dangerouslySetInnerHTML={{ __html: renderMarkdown(first, count) }}
+      />
+      {rest && (
+        <div className="article-body mt-2 max-w-[70ch] px-1" dangerouslySetInnerHTML={{ __html: renderMarkdown(rest, count) }} />
+      )}
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-ink">{t("sources")}</h2>
+        <ol className="mt-3 space-y-2">
+          {topic.sources.map((source, i) => (
+            <li key={source.url} id={`source-${i + 1}`} className="scroll-mt-24">
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition hover:border-brand/40 target:ring-2"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint-strong text-[0.8rem] font-bold text-brand">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-medium text-ink">{source.title}</span>
+                  <span className="block text-[0.8rem] text-subtle">{domainOf(source.url)}</span>
+                </span>
+                <ExternalLink size={16} className="shrink-0 text-subtle" aria-hidden />
               </a>
             </li>
           ))}
         </ol>
       </section>
 
-      <p className="mt-6 rounded-lg bg-tint p-3 text-sm">{t("disclaimer")}</p>
+      <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[0.85rem] text-muted">{t("disclaimer")}</p>
+        <Link
+          href={askHref}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-dark"
+        >
+          <MessageCircleQuestion size={18} aria-hidden />
+          {t("askAi")}
+        </Link>
+      </div>
     </article>
   );
 }

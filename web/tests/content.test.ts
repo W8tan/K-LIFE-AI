@@ -42,6 +42,19 @@ describe("loading articles", () => {
     expect(renderMarkdown("## Заголовок\n\n- пункт")).toContain("<h2");
   });
 
+  it("links [n] references to existing sources", () => {
+    const html = renderMarkdown("Правило [2]. Ещё [7].", 5);
+    expect(html).toContain('href="#source-2"');
+    expect(html).not.toContain('href="#source-7"'); // источника 7 нет
+    expect(html).toContain("[7]");
+  });
+
+  it("does not link references inside code or without sources", () => {
+    expect(renderMarkdown("Код `[1]` и текст [1]", 3)).toMatch(/<code>\[1\]<\/code>/);
+    expect(renderMarkdown("Код `[1]`", 3)).not.toContain("#source-1");
+    expect(renderMarkdown("Текст [1]")).not.toContain("#source-1");
+  });
+
   it("drops raw HTML and unsafe link schemes when rendering (defence even without tests)", () => {
     const html = renderMarkdown(
       '<script>alert(1)</script>\n\nтекст <img src=x onerror="x()"> [a](javascript:alert(1)) ![i](data:text/html,x) [ok](https://www.hikorea.go.kr/)',
