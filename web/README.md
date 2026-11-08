@@ -7,6 +7,7 @@
 - Спецификация: [../docs/superpowers/specs/2026-11-08-k-life-web-mvp-design.md](../docs/superpowers/specs/2026-11-08-k-life-web-mvp-design.md)
 - Сценарий показа: [../docs/demo.md](../docs/demo.md)
 - Подключение Gemini: [../knowledge/integrations/gemini.md](../knowledge/integrations/gemini.md)
+- Публичная ссылка (Vercel): [../docs/deploy-vercel.md](../docs/deploy-vercel.md)
 
 ## Запуск
 
