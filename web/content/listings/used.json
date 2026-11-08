@@ -1,0 +1,92 @@
+[
+  {
+    "id": "used-bicycle", "createdAt": "2026-11-07T19:00:00Z", "city": "seoul",
+    "price": { "amount": 80000, "unit": "once" }, "used": { "condition": "good", "free": false },
+    "i18n": {
+      "ru": { "title": "Городской велосипед", "district": "Мапхо", "description": "Корзина и замок в комплекте. Катался один сезон." },
+      "ko": { "title": "생활 자전거", "district": "마포구", "description": "바구니·자물쇠 포함. 한 시즌 사용." },
+      "en": { "title": "City bicycle", "district": "Mapo", "description": "Basket and lock included. Used for one season." }
+    }
+  },
+  {
+    "id": "used-rice-cooker", "createdAt": "2026-11-07T08:00:00Z", "city": "seoul",
+    "price": { "amount": 25000, "unit": "once" }, "used": { "condition": "good", "free": false },
+    "i18n": {
+      "ru": { "title": "Рисоварка на 6 порций", "district": "Тондэмун", "description": "Работает отлично, инструкция на корейском и английском." },
+      "ko": { "title": "6인용 전기밥솥", "district": "동대문구", "description": "작동 잘 됨, 한/영 설명서 포함." },
+      "en": { "title": "Rice cooker, 6 cups", "district": "Dongdaemun", "description": "Works perfectly, manual in Korean and English." }
+    }
+  },
+  {
+    "id": "used-desk", "createdAt": "2026-11-06T17:00:00Z", "city": "busan",
+    "price": { "amount": 30000, "unit": "once" }, "used": { "condition": "used", "free": false },
+    "i18n": {
+      "ru": { "title": "Письменный стол", "district": "Сомён", "description": "120 × 60 см, есть небольшие царапины. Самовывоз." },
+      "ko": { "title": "책상", "district": "서면", "description": "120×60cm, 생활 기스 있음. 직접 가져가셔야 합니다." },
+      "en": { "title": "Desk", "district": "Seomyeon", "description": "120 × 60 cm, minor scratches. Pick-up only." }
+    }
+  },
+  {
+    "id": "used-winter-jacket", "createdAt": "2026-11-06T09:00:00Z", "city": "seoul",
+    "price": { "amount": 0, "unit": "once" }, "used": { "condition": "used", "free": true },
+    "i18n": {
+      "ru": { "title": "Зимняя куртка, отдам даром", "district": "Синчхон", "description": "Размер M, тёплая. Уезжаю домой — отдам тому, кому нужнее." },
+      "ko": { "title": "겨울 패딩 무료 나눔", "district": "신촌", "description": "M 사이즈, 따뜻함. 귀국하게 되어 나눔합니다." },
+      "en": { "title": "Winter jacket, free", "district": "Sinchon", "description": "Size M, warm. Leaving Korea — giving it to someone who needs it." }
+    }
+  },
+  {
+    "id": "used-monitor", "createdAt": "2026-11-05T20:00:00Z", "city": "incheon",
+    "price": { "amount": 70000, "unit": "once" }, "used": { "condition": "good", "free": false },
+    "i18n": {
+      "ru": { "title": "Монитор 24 дюйма", "district": "Ёнсу", "description": "Full HD, кабель HDMI в комплекте. Без битых пикселей." },
+      "ko": { "title": "24인치 모니터", "district": "연수구", "description": "FHD, HDMI 케이블 포함. 불량화소 없음." },
+      "en": { "title": "24-inch monitor", "district": "Yeonsu", "description": "Full HD, HDMI cable included. No dead pixels." }
+    }
+  },
+  {
+    "id": "used-heater", "createdAt": "2026-11-04T18:00:00Z", "city": "daegu",
+    "price": { "amount": 20000, "unit": "once" }, "used": { "condition": "good", "free": false },
+    "i18n": {
+      "ru": { "title": "Электрообогреватель", "district": "Сусон", "description": "Пригодится зимой в ванруме. Есть защита от перегрева." },
+      "ko": { "title": "전기 히터", "district": "수성구", "description": "원룸 겨울 필수품. 과열 방지 기능." },
+      "en": { "title": "Electric heater", "district": "Suseong", "description": "Handy for a one-room in winter. Overheat protection." }
+    }
+  },
+  {
+    "id": "used-textbooks", "createdAt": "2026-11-03T12:00:00Z", "city": "seoul",
+    "price": { "amount": 15000, "unit": "once" }, "used": { "condition": "used", "free": false },
+    "i18n": {
+      "ru": { "title": "Учебники корейского, уровни 1–3", "district": "Содэмун", "description": "Комплект из шести книг, есть пометки карандашом." },
+      "ko": { "title": "한국어 교재 1–3급", "district": "서대문구", "description": "6권 세트, 연필 필기 있음." },
+      "en": { "title": "Korean textbooks, levels 1–3", "district": "Seodaemun", "description": "Set of six books, some pencil notes." }
+    }
+  },
+  {
+    "id": "used-mattress", "createdAt": "2026-11-02T10:00:00Z", "city": "suwon",
+    "price": { "amount": 0, "unit": "once" }, "used": { "condition": "used", "free": true },
+    "i18n": {
+      "ru": { "title": "Матрас-топпер, даром", "district": "Чангань", "description": "Односпальный, чистый. Забрать до конца недели." },
+      "ko": { "title": "토퍼 매트리스 무료 나눔", "district": "장안구", "description": "싱글, 깨끗함. 이번 주 안에 가져가 주세요." },
+      "en": { "title": "Mattress topper, free", "district": "Jangan", "description": "Single size, clean. Pick up by the end of the week." }
+    }
+  },
+  {
+    "id": "used-air-purifier", "createdAt": "2026-10-31T15:00:00Z", "city": "gwangju",
+    "price": { "amount": 60000, "unit": "once" }, "used": { "condition": "new", "free": false },
+    "i18n": {
+      "ru": { "title": "Очиститель воздуха, новый", "district": "Соку", "description": "Не распакован, подарок. Помогает весной во время мелкой пыли." },
+      "ko": { "title": "공기청정기 새 제품", "district": "서구", "description": "미개봉 선물 받은 제품. 봄철 미세먼지 대비." },
+      "en": { "title": "Air purifier, new", "district": "Seo-gu", "description": "Unopened gift. Helps with fine dust in spring." }
+    }
+  },
+  {
+    "id": "used-hanger-set", "createdAt": "2026-10-29T09:00:00Z", "city": "busan",
+    "price": { "amount": 10000, "unit": "once" }, "used": { "condition": "good", "free": false },
+    "i18n": {
+      "ru": { "title": "Сушилка для белья", "district": "Хэундэ", "description": "Складная напольная сушилка, удобно для маленькой квартиры." },
+      "ko": { "title": "빨래 건조대", "district": "해운대구", "description": "접이식 바닥 건조대, 원룸에 편리." },
+      "en": { "title": "Clothes drying rack", "district": "Haeundae", "description": "Foldable floor rack, handy for a small apartment." }
+    }
+  }
+]

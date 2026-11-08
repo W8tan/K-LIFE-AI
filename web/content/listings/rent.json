@@ -1,0 +1,82 @@
+[
+  {
+    "id": "rent-oneroom-sinchon", "createdAt": "2026-11-07T10:00:00Z", "city": "seoul",
+    "price": { "amount": 500000, "unit": "month", "deposit": 5000000 },
+    "rent": { "type": "wolse", "areaM2": 20, "station": "Sinchon" },
+    "i18n": {
+      "ru": { "title": "Ванрум у метро", "district": "Синчхон", "description": "Отдельная комната с кухней и санузлом, 5 минут до метро. Мебель и стиральная машина есть." },
+      "ko": { "title": "역세권 원룸", "district": "신촌", "description": "주방·욕실 포함 원룸, 지하철역 도보 5분. 가구 및 세탁기 완비." },
+      "en": { "title": "One-room near the subway", "district": "Sinchon", "description": "Studio with kitchen and bathroom, 5 minutes to the subway. Furniture and washing machine included." }
+    }
+  },
+  {
+    "id": "rent-share-hongdae", "createdAt": "2026-11-06T12:00:00Z", "city": "seoul",
+    "price": { "amount": 450000, "unit": "month", "deposit": 500000 },
+    "rent": { "type": "share", "areaM2": 12, "station": "Hongik Univ." },
+    "i18n": {
+      "ru": { "title": "Комната в шерхаусе", "district": "Хондэ", "description": "Своя комната, общие кухня и гостиная. Коммунальные услуги и интернет включены. Много иностранных студентов." },
+      "ko": { "title": "쉐어하우스 개인실", "district": "홍대", "description": "개인실, 주방·거실 공용. 관리비·인터넷 포함. 외국인 유학생 다수." },
+      "en": { "title": "Room in a share house", "district": "Hongdae", "description": "Private room, shared kitchen and living room. Utilities and internet included. Many international students." }
+    }
+  },
+  {
+    "id": "rent-jeonse-busan", "createdAt": "2026-11-05T09:00:00Z", "city": "busan",
+    "price": { "amount": null, "unit": "deposit", "deposit": 120000000 },
+    "rent": { "type": "jeonse", "areaM2": 49, "station": "Seomyeon" },
+    "i18n": {
+      "ru": { "title": "Квартира 2 комнаты, 전세", "district": "Сомён", "description": "Две комнаты, светлая кухня. Перед договором проверьте выписку из реестра и оформите 전입신고 и 확정일자." },
+      "ko": { "title": "투룸 전세", "district": "서면", "description": "방 2개, 밝은 주방. 계약 전 등기부 확인, 입주 후 전입신고·확정일자 필수." },
+      "en": { "title": "Two-room apartment, jeonse", "district": "Seomyeon", "description": "Two rooms, bright kitchen. Check the property register before signing; register your address and get a fixed date after moving in." }
+    }
+  },
+  {
+    "id": "rent-officetel-gangnam", "createdAt": "2026-11-04T14:00:00Z", "city": "seoul",
+    "price": { "amount": 900000, "unit": "month", "deposit": 10000000 },
+    "rent": { "type": "wolse", "areaM2": 26, "station": "Gangnam" },
+    "i18n": {
+      "ru": { "title": "Офистель в Каннаме", "district": "Каннам", "description": "Новый дом, охрана, лифт. Подходит для работающих. Плата за обслуживание отдельно." },
+      "ko": { "title": "강남 오피스텔", "district": "강남구", "description": "신축, 보안, 엘리베이터. 직장인 추천. 관리비 별도." },
+      "en": { "title": "Officetel in Gangnam", "district": "Gangnam", "description": "New building, security, elevator. Good for working people. Maintenance fee separate." }
+    }
+  },
+  {
+    "id": "rent-goshiwon-sillim", "createdAt": "2026-11-03T08:00:00Z", "city": "seoul",
+    "price": { "amount": 380000, "unit": "month" },
+    "rent": { "type": "share", "areaM2": 7, "station": "Sillim" },
+    "i18n": {
+      "ru": { "title": "Комната в госивоне", "district": "Синлим", "description": "Маленькая комната с окном, общая кухня с рисом и кимчи. Без залога, можно заселиться быстро." },
+      "ko": { "title": "고시원 창문 방", "district": "신림", "description": "창문 있는 개인실, 공용 주방(밥·김치 제공). 보증금 없음, 즉시 입주." },
+      "en": { "title": "Goshiwon room", "district": "Sillim", "description": "Small room with a window, shared kitchen with rice and kimchi. No deposit, quick move-in." }
+    }
+  },
+  {
+    "id": "rent-villa-suwon", "createdAt": "2026-11-01T11:00:00Z", "city": "suwon",
+    "price": { "amount": 550000, "unit": "month", "deposit": 10000000 },
+    "rent": { "type": "wolse", "areaM2": 33, "station": "Suwon" },
+    "i18n": {
+      "ru": { "title": "Квартира в вилле, 1,5 комнаты", "district": "Пальдаль", "description": "Тихий район рядом с вокзалом. Подходит для семьи из двух человек." },
+      "ko": { "title": "빌라 1.5룸", "district": "팔달구", "description": "역 근처 조용한 동네. 2인 가구 추천." },
+      "en": { "title": "1.5-room villa apartment", "district": "Paldal", "description": "Quiet area near the station. Good for a couple." }
+    }
+  },
+  {
+    "id": "rent-oneroom-daegu", "createdAt": "2026-10-30T13:00:00Z", "city": "daegu",
+    "price": { "amount": 350000, "unit": "month", "deposit": 3000000 },
+    "rent": { "type": "wolse", "areaM2": 18, "station": "Banwoldang" },
+    "i18n": {
+      "ru": { "title": "Недорогой ванрум у университета", "district": "Чунгу", "description": "Рядом университеты и рынок. Отопление полом, кондиционер." },
+      "ko": { "title": "대학가 저렴한 원룸", "district": "중구", "description": "대학교·시장 인근. 바닥 난방, 에어컨." },
+      "en": { "title": "Affordable one-room near universities", "district": "Jung-gu", "description": "Near universities and a market. Floor heating, air conditioner." }
+    }
+  },
+  {
+    "id": "rent-share-incheon", "createdAt": "2026-10-27T16:00:00Z", "city": "incheon",
+    "price": { "amount": 400000, "unit": "month", "deposit": 1000000 },
+    "rent": { "type": "share", "areaM2": 11, "station": "Bupyeong" },
+    "i18n": {
+      "ru": { "title": "Шерхаус для работающих", "district": "Пупхён", "description": "Удобно добираться до промзон и аэропорта. Уборка общих зон включена." },
+      "ko": { "title": "직장인 쉐어하우스", "district": "부평구", "description": "산업단지·공항 출퇴근 편리. 공용공간 청소 포함." },
+      "en": { "title": "Share house for workers", "district": "Bupyeong", "description": "Easy commute to industrial parks and the airport. Common area cleaning included." }
+    }
+  }
+]

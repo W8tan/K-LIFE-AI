@@ -134,7 +134,7 @@ export function Chat() {
   const errorText = (code: ChatErrorCode | "generic") => (code === "invalid" ? t("errors.generic") : t(`errors.${code}`));
 
   return (
-    <section aria-labelledby="chat-heading" className="rounded-3xl border border-line bg-white p-5 shadow-xl shadow-brand/5 lg:p-6">
+    <section aria-labelledby="chat-heading" className="pt-1">
       <div className="flex items-center justify-between gap-3">
         <h2 id="chat-heading" className="flex items-center gap-2 text-xl font-bold text-ink">
           <Sparkles size={20} className="text-accent" aria-hidden />

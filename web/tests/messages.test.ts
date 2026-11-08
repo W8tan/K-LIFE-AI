@@ -27,6 +27,12 @@ const REQUIRED_KEYS = [
   "hero.title", "hero.subtitle", "hero.facts.languages", "hero.facts.topics", "hero.facts.sources",
   "footer.disclaimer", "footer.poweredBy", "chat.stages.search", "chat.stages.read", "chat.stages.write",
   "chat.reset", "article.askAi", "article.askQuestion",
+  "tabs.work", "tabs.life", "tabs.rent", "tabs.used", "tabs.ai", "shell.tryOnPhone", "shell.demoBadge",
+  "sections.ai", "sections.work", "sections.life", "sections.rent", "sections.used",
+  "seg.vacancies", "seg.guide", "seg.listings", "seg.howToRent", "emergency.title", "emergency.police",
+  "emergency.fire", "emergency.help", "emergency.more", "ai.chat", "ai.photo", "ai.voice",
+  "photo.take", "photo.choose", "photo.privacy", "photo.actions", "photo.errors.unparsable", "photo.errors.unavailable",
+  "voice.tap", "voice.listening", "voice.swap", "voice.unsupported", "voice.errors.noMic", "voice.lang.ko", "listings.typeLabel", "listings.conditionLabel",
 ];
 
 describe("interface messages", () => {
