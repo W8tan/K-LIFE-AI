@@ -22,7 +22,12 @@ export type ChatDeps = {
   key: string;
   /** Модели по порядку: следующая — если предыдущая перегружена, молчит или упала. */
   models: string[];
+  /** Часы (подменяются в тестах). */
+  now?: () => number;
 };
+
+/** Меньше этого остатка бюджета новую модель не пробуем — ответа всё равно не успеть получить. */
+const MIN_ATTEMPT_MS = 1_000;
 
 export type ChatResult =
   | { status: 200; json: ChatAnswer }
@@ -44,11 +49,14 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
   if (deps.demoMode || deps.call === null) return fallback();
 
   const prompt = buildPrompt(request, topics);
-  let budget = GEMINI_TIMEOUT_MS; // общий предел ожидания на все модели цепочки
+  // Общий предел ожидания на всю цепочку — по реальному времени: быстрый отказ (429 дневной
+  // квоты) почти не тратит бюджет, и очередь доходит до следующих моделей с их собственной квотой.
+  const now = deps.now ?? Date.now;
+  const deadline = now() + GEMINI_TIMEOUT_MS;
   for (const model of deps.models) {
-    if (budget <= 0) break;
-    const timeoutMs = Math.min(PER_MODEL_TIMEOUT_MS, budget);
-    budget -= timeoutMs;
+    const remaining = deadline - now();
+    if (remaining < MIN_ATTEMPT_MS) break;
+    const timeoutMs = Math.min(PER_MODEL_TIMEOUT_MS, remaining);
     try {
       const raw = await deps.call({ ...prompt, model, timeoutMs });
       const { text, sources } = extractCitations(raw, topics);
@@ -57,7 +65,8 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
     } catch (error) {
       // Без подробностей и без ключа: только модель и вид ошибки — для диагностики в логе сервера.
       const kind = error instanceof GeminiError ? error.kind : "unexpected";
-      console.warn(`[chat] ${model}: ${kind}`);
+      const status = error instanceof GeminiError && error.status ? ` HTTP ${error.status}` : "";
+      console.warn(`[chat] ${model}: ${kind}${status}`);
       // Ответ, заблокированный фильтром, другая модель тоже не даст — сразу демо-режим.
       if (kind === "blocked") break;
     }

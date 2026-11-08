@@ -7,6 +7,8 @@ export class GeminiError extends Error {
   constructor(
     public readonly kind: GeminiErrorKind,
     message: string,
+    /** HTTP-статус ответа Gemini, если он был (для лога: 404 — нет модели, 503 — перегрузка). */
+    public readonly status?: number,
   ) {
     super(message);
     this.name = "GeminiError";
@@ -75,7 +77,12 @@ export function createGeminiCall(apiKey: string, generate?: GenerateFn): GeminiC
       return text;
     } catch (error) {
       if (error instanceof GeminiError) throw error;
-      throw new GeminiError(classify(error, timedOut), hide(String((error as Error)?.message ?? error)));
+      const status = (error as { status?: unknown })?.status;
+      throw new GeminiError(
+        classify(error, timedOut),
+        hide(String((error as Error)?.message ?? error)),
+        typeof status === "number" ? status : undefined,
+      );
     } finally {
       clearTimeout(timer);
     }
@@ -83,11 +90,19 @@ export function createGeminiCall(apiKey: string, generate?: GenerateFn): GeminiC
 }
 
 /**
- * Цепочка моделей по умолчанию: если первая перегружена или молчит, пробуем следующую.
- * 2026-11-08 с ключом владельца: 3.8/3.7-flash не отвечали (503 «high demand»), 3.5 и 3.6 — за 5–6 с;
- * gemini-3.5-flash — GA-версия по ai.google.dev. Меняется через GEMINI_MODEL (одна модель или список через запятую).
+ * Цепочка моделей по умолчанию: если модель перегружена (503), молчит или исчерпала
+ * бесплатную дневную квоту (429 — квота своя у каждой модели), пробуем следующую.
+ * Проверено 2026-11-08 с ключом владельца: 3.5-flash и 3.6-flash отвечали за 2–6 с, 3.7-flash —
+ * с перебоями, 3.5-flash-lite и 3.1-flash-lite — за ~1 с; 3.8-flash перегружена (503),
+ * 2.5-flash и 2.5-flash-lite сняты (404). Меняется через GEMINI_MODEL (список через запятую).
  */
-export const DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash"];
+export const DEFAULT_GEMINI_MODELS = [
+  "gemini-3.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.7-flash", // с перебоями — последней
+];
 
 export function modelsFromEnv(value: string | undefined): string[] {
   const models = (value ?? "")

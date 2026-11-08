@@ -42,6 +42,16 @@ describe("createGeminiCall", () => {
     expect(await kindOf(async () => Promise.reject(Object.assign(new Error("bad"), { status: 400 })))).toBe("other");
   });
 
+  it("keeps the HTTP status for diagnostics", async () => {
+    try {
+      await createGeminiCall("TEST-KEY", async () => Promise.reject(Object.assign(new Error("overloaded"), { status: 503 })))(params);
+      expect.unreachable();
+    } catch (error) {
+      expect((error as GeminiError).status).toBe(503);
+      expect((error as GeminiError).kind).toBe("other");
+    }
+  });
+
   it("classifies a fetch failure as network", async () => {
     expect(await kindOf(async () => Promise.reject(new TypeError("fetch failed")))).toBe("network");
   });
@@ -72,5 +82,13 @@ describe("modelsFromEnv", () => {
     const { modelsFromEnv } = await import("@/lib/chat/gemini");
     expect(modelsFromEnv("gemini-x")).toEqual(["gemini-x"]);
     expect(modelsFromEnv(" gemini-x , gemini-y ,")).toEqual(["gemini-x", "gemini-y"]);
+  });
+});
+
+describe("default model chain", () => {
+  it("has at least 4 models so free daily quotas add up", async () => {
+    const { DEFAULT_GEMINI_MODELS } = await import("@/lib/chat/gemini");
+    expect(DEFAULT_GEMINI_MODELS.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(DEFAULT_GEMINI_MODELS).size).toBe(DEFAULT_GEMINI_MODELS.length);
   });
 });

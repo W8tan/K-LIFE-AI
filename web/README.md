@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# K-Life AI — веб-приложение
 
-## Getting Started
+Многоязычный помощник для иностранцев в Корее по теме «работа и быт»: справочник из 8 тем
+на русском, корейском и английском и чат на Google Gemini, который отвечает только по
+справочнику и ссылается на статьи.
 
-First, run the development server:
+- Спецификация: [../docs/superpowers/specs/2026-11-08-k-life-web-mvp-design.md](../docs/superpowers/specs/2026-11-08-k-life-web-mvp-design.md)
+- Сценарий показа: [../docs/demo.md](../docs/demo.md)
+- Подключение Gemini: [../knowledge/integrations/gemini.md](../knowledge/integrations/gemini.md)
+
+## Запуск
+
+Команды из корня репозитория (нужен Node.js 22):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm --prefix web ci
+npm --prefix web run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте http://localhost:3000 — сайт перейдёт на язык браузера (`/ru`, `/ko` или `/en`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Для показа запускайте собранную версию — она быстрее и стабильнее:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm --prefix web run build
+npm --prefix web start
+```
 
-## Learn More
+## Ключ Gemini
 
-To learn more about Next.js, take a look at the following resources:
+1. Создайте ключ в Google AI Studio (https://aistudio.google.com, раздел API keys) — без
+   подключения оплаты действует бесплатный уровень.
+2. Скопируйте `web/.env.example` в `web/.env.local` и впишите ключ после `GEMINI_API_KEY=`.
+   Файл `.env.local` не попадает в Git. Ключ никому не пересылайте.
+3. Проверьте: `npm --prefix web run check:gemini`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Без ключа чат работает в **демо-режиме**: подбирает статью по ключевым словам.
+Принудительно включить демо-режим: `DEMO_MODE=fallback` в `web/.env.local`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Проверки
 
-## Deploy on Vercel
+```bash
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Устройство
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Папка | Что там |
+|---|---|
+| `app/[locale]/` | Страницы: главная (чат + темы) и статья |
+| `app/api/chat/route.ts` | `POST /api/chat` — единственное место, где используется ключ |
+| `lib/chat/` | Проверка запроса, промпт, ссылки на статьи, демо-режим, лимит, вызов Gemini |
+| `lib/content/` | Загрузка, проверка и безопасный вывод статей |
+| `content/topics/<тема>/{ko,ru,en}.md` | Статьи справочника (пишет оркестратор, проверяет человек) |
+| `messages/{ru,ko,en}.json` | Тексты интерфейса |
+| `tests/` | Тесты Vitest (Gemini в тестах не вызывается) |

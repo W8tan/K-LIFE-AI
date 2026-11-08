@@ -40,7 +40,7 @@ export const REQUIRED_SECTIONS: Record<Locale, string[]> = {
 };
 
 /** Включается, когда написаны все 8 тем (задача 9 плана): тогда тест требует полноты. */
-export const CONTENT_COMPLETE = false;
+export const CONTENT_COMPLETE = true;
 
 export type TopicSource = { title: string; url: string };
 

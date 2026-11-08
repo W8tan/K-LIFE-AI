@@ -19,7 +19,17 @@ uv run python scripts/validate.py     # проверить базу знаний
 uv run python -m unittest discover -s tests   # автотесты
 ```
 
-На этой машине команда `python` — заглушка Microsoft Store, поэтому Python запускается через `uv run python`.
+На этой машине команда `python` — другая версия Python, поэтому Python запускается через `uv run python`.
+
+## Веб-приложение
+
+Справочник «работа и быт» на ru/ko/en и чат на Google Gemini — в папке `web/`.
+Запуск, ключ Gemini и проверки: [web/README.md](web/README.md); сценарий показа: [docs/demo.md](docs/demo.md).
+
+```bash
+npm --prefix web ci
+npm --prefix web run dev      # http://localhost:3000
+```
 
 ## Структура
 
