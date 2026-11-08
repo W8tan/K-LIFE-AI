@@ -40,5 +40,10 @@
       "found": "Your question seems to be about: {topics}. Open the article for the rules and where to get help.",
       "none": "I could not find this in the guide. Please contact the Immigration Contact Center 1345."
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist. The link may be outdated.",
+    "back": "Go to the home page"
   }
 }

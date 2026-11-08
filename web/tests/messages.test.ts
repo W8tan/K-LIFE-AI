@@ -23,6 +23,7 @@ const REQUIRED_KEYS = [
   "article.status.verified", "chat.placeholder", "chat.send", "chat.typing", "chat.privacy",
   "chat.demoBadge", "chat.errors.empty", "chat.errors.tooLong", "chat.errors.rateLimit",
   "chat.errors.generic", "chat.sourcesLabel", "chat.fallback.found", "chat.fallback.none",
+  "notFound.title", "notFound.text", "notFound.back",
 ];
 
 describe("interface messages", () => {
