@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 import type { Topic } from "@/lib/content/topics";
+import { cacheKey, type AnswerCache } from "./cache";
 import { extractCitations } from "./citations";
 import { fallbackAnswer } from "./fallback";
 import { GeminiError, type GeminiCall } from "./gemini";
@@ -24,6 +25,8 @@ export type ChatDeps = {
   models: string[];
   /** Часы (подменяются в тестах). */
   now?: () => number;
+  /** Кэш ответов модели на одинаковые вопросы (без кэша — каждый раз к Gemini). */
+  cache?: AnswerCache;
 };
 
 /** Меньше этого остатка бюджета новую модель не пробуем — ответа всё равно не успеть получить. */
@@ -48,6 +51,11 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
 
   if (deps.demoMode || deps.call === null) return fallback();
 
+  // Кэшируются только самостоятельные вопросы (без истории) и только ответы модели.
+  const key = request.history.length === 0 && deps.cache ? cacheKey(request.locale, request.message) : null;
+  const cached = key ? deps.cache!.get(key) : undefined;
+  if (cached) return { status: 200, json: cached };
+
   const prompt = buildPrompt(request, topics);
   // Общий предел ожидания на всю цепочку — по реальному времени: быстрый отказ (429 дневной
   // квоты) почти не тратит бюджет, и очередь доходит до следующих моделей с их собственной квотой.
@@ -61,7 +69,9 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
       const raw = await deps.call({ ...prompt, model, timeoutMs });
       const { text, sources } = extractCitations(raw, topics);
       if (!text) return fallback();
-      return { status: 200, json: { answer: text, sources, mode: "ai" } };
+      const json: ChatAnswer = { answer: text, sources, mode: "ai" };
+      if (key) deps.cache!.set(key, json);
+      return { status: 200, json };
     } catch (error) {
       // Без подробностей и без ключа: только модель и вид ошибки — для диагностики в логе сервера.
       const kind = error instanceof GeminiError ? error.kind : "unexpected";

@@ -25,6 +25,29 @@ describe("createRateLimiter", () => {
   });
 });
 
+describe("rate limiter memory", () => {
+  it("forgets addresses that have been quiet for a whole window", () => {
+    let now = 0;
+    const limiter = createRateLimiter(10, 60_000, () => now);
+    for (let i = 0; i < 1000; i++) limiter.check(`ip-${i}`);
+    expect(limiter.size()).toBe(1000);
+    now = 120_000;
+    limiter.check("new-visitor");
+    expect(limiter.size()).toBe(1);
+  });
+
+  it("keeps addresses that are still within the window", () => {
+    let now = 0;
+    const limiter = createRateLimiter(10, 60_000, () => now);
+    limiter.check("old");
+    now = 50_000;
+    limiter.check("recent");
+    now = 70_000;
+    limiter.check("another");
+    expect(limiter.size()).toBe(2); // "old" ушёл, "recent" ещё в окне
+  });
+});
+
 describe("clientKey", () => {
   it("falls back to 'local' without IP headers", () => {
     expect(clientKey(new Headers())).toBe("local");

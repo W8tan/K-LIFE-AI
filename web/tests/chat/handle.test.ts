@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { GeminiError, type GeminiCall } from "@/lib/chat/gemini";
 import { handleChat, type ChatDeps } from "@/lib/chat/handle";
+import { createAnswerCache } from "@/lib/chat/cache";
 import { createRateLimiter } from "@/lib/chat/rate-limit";
 import { sampleTopics } from "./helpers";
 
@@ -130,6 +131,43 @@ describe("handleChat", () => {
   it("falls back when the model answer is empty", async () => {
     const call = vi.fn<GeminiCall>(async () => "   ");
     expect((await handleChat(body, deps({ call }))).json).toMatchObject({ mode: "fallback" });
+  });
+
+  it("answers a repeated question from the cache without calling the model", async () => {
+    const d = deps({ cache: createAnswerCache() });
+    const first = await handleChat({ ...body, message: "Сколько стоит аренда?" }, d);
+    const second = await handleChat({ ...body, message: "  сколько стоит АРЕНДА " }, d);
+    expect(second).toEqual(first);
+    expect(d.call).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not cache follow-up questions with history", async () => {
+    const d = deps({ cache: createAnswerCache() });
+    const withHistory = { ...body, history: [{ role: "user", text: "q" }, { role: "model", text: "a" }] };
+    await handleChat(withHistory, d);
+    await handleChat(withHistory, d);
+    expect(d.call).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache demo-mode answers", async () => {
+    const call = vi.fn<GeminiCall>(async () => {
+      throw new GeminiError("rateLimit", "quota", 429);
+    });
+    const cache = createAnswerCache();
+    await handleChat(body, deps({ call, cache }));
+    const ok = vi.fn<GeminiCall>(async () => "Ответ [[housing-rent]]");
+    const result = await handleChat(body, deps({ call: ok, cache }));
+    expect(result.json).toMatchObject({ mode: "ai" });
+    expect(ok).toHaveBeenCalledTimes(1);
+  });
+
+  it("still applies the rate limit to cached questions", async () => {
+    const cache = createAnswerCache();
+    await handleChat(body, deps({ cache }));
+    expect(await handleChat(body, deps({ cache, limiter: { check: () => false } }))).toEqual({
+      status: 429,
+      json: { error: "rateLimit" },
+    });
   });
 
   it("uses articles of the request language", async () => {

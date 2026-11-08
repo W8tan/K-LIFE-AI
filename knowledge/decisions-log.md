@@ -26,3 +26,5 @@ sources:
 | 2026-11-05 | Создать оркестратор разработки: задачи из `tasks/` выполняются агентами автоматически, push и merge — только владелец | владелец | [ADR-0004](architecture/decisions/ADR-0004-dev-orchestrator.md) |
 | 2026-11-05 | Рабочий GitHub-аккаунт — `W8tan`; основной репозиторий — `W8tan/K-LIFE-AI`, прежний `Wo1DoS/K-Life-AI` оставлен как remote `wo1dos` | владелец | [integrations/github.md](integrations/github.md) |
 | 2026-11-08 | Начать разработку: веб-MVP «работа и быт», ru/ko/en, справочник + чат, Next.js, Google Gemini (бесплатно), демо на localhost ≈ 2026-11-22 | владелец | [ADR-0005](architecture/decisions/ADR-0005-web-mvp-nextjs-gemini.md) |
+| 2026-11-08 | Статьи справочника пишет оркестратор (профиль `content`: только официальные сайты), Claude сверяет числа, владелец ставит `verified` | владелец + claude-code | [content-verification](../docs/content-verification.md) |
+| 2026-11-08 | Цепочка из 5 моделей Gemini и кэш одинаковых ответов — из-за перегрузки моделей (503) и дневной бесплатной квоты на модель (429) | claude-code, ожидает ревью владельца | [integrations/gemini.md](integrations/gemini.md) |

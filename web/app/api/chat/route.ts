@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { createAnswerCache } from "@/lib/chat/cache";
 import { createGeminiCall, modelsFromEnv } from "@/lib/chat/gemini";
 import { handleChat } from "@/lib/chat/handle";
 import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
@@ -7,6 +8,8 @@ import type { Topic } from "@/lib/content/topics";
 
 // Один ограничитель на процесс сервера: 10 вопросов в минуту с адреса.
 const limiter = createRateLimiter(10, 60_000);
+// Ответы модели на одинаковые вопросы — сутки, до 200 штук: экономит бесплатную квоту Gemini.
+const answerCache = createAnswerCache();
 
 const topicsCache = new Map<Locale, Topic[]>();
 function topicsFor(locale: Locale): Topic[] {
@@ -30,6 +33,7 @@ export async function POST(request: Request): Promise<Response> {
     limiter,
     key: clientKey(request.headers),
     models: modelsFromEnv(process.env.GEMINI_MODEL),
+    cache: answerCache,
   });
   return Response.json(result.json, { status: result.status });
 }
