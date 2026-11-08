@@ -14,21 +14,21 @@ export function cacheKey(locale: Locale, message: string): string {
   return `${locale}:${normalized}`;
 }
 
-export type AnswerCache = {
-  get(key: string): ChatAnswer | undefined;
-  set(key: string, value: ChatAnswer): void;
+export type AnswerCache<T = ChatAnswer> = {
+  get(key: string): T | undefined;
+  set(key: string, value: T): void;
 };
 
 /**
  * Кэш ответов модели в памяти процесса (LRU + срок жизни). Повтор вопроса — с репетиции или
  * от другого посетителя — отвечается сразу и не тратит маленькую бесплатную квоту Gemini.
  */
-export function createAnswerCache({
+export function createAnswerCache<T = ChatAnswer>({
   max = 200,
   ttlMs = 24 * 60 * 60 * 1000,
   now = Date.now,
-}: { max?: number; ttlMs?: number; now?: () => number } = {}): AnswerCache {
-  const entries = new Map<string, { value: ChatAnswer; expires: number }>();
+}: { max?: number; ttlMs?: number; now?: () => number } = {}): AnswerCache<T> {
+  const entries = new Map<string, { value: T; expires: number }>();
   return {
     get(key) {
       const entry = entries.get(key);

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Segmented } from "@/components/app/Segmented";
 import { SectionHeader } from "@/components/app/SectionHeader";
 import { PhotoTranslate } from "@/components/ai/PhotoTranslate";
+import { VoiceTranslate } from "@/components/ai/VoiceTranslate";
 import { Chat } from "@/components/Chat";
 import { defaultLocale, isLocale } from "@/i18n/routing";
 import { loadTopics } from "@/lib/content/load";
@@ -29,7 +30,7 @@ export default async function AiPage({ params }: { params: Promise<{ locale: str
             ),
           },
           { id: "photo", label: `📷 ${t("ai.photo")}`, content: <PhotoTranslate topics={topics} /> },
-          { id: "voice", label: `🎙 ${t("ai.voice")}`, content: <p className="py-8 text-center text-muted">{t("ai.soon")}</p> },
+          { id: "voice", label: `🎙 ${t("ai.voice")}`, content: <VoiceTranslate /> },
         ]}
       />
     </>
