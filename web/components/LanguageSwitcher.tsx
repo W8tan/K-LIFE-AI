@@ -18,8 +18,8 @@ export function LanguageSwitcher() {
           href={pathname}
           locale={locale}
           aria-current={locale === current ? "true" : undefined}
-          className={`rounded-full px-3 py-1 ${
-            locale === current ? "bg-teal-700 text-white" : "text-teal-800 hover:bg-teal-50 dark:text-teal-200 dark:hover:bg-teal-950"
+          className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${
+            locale === current ? "bg-brand text-white" : "text-muted hover:bg-tint hover:text-brand"
           }`}
         >
           {LABELS[locale]}

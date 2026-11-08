@@ -24,3 +24,8 @@ export function historyForRequest(items: HistoryItem[]): ChatTurn[] {
   }
   return pairs.slice(-Math.floor(MAX_HISTORY / 2)).flat();
 }
+
+/** Кнопки-примеры видны, пока в диалоге нет ни одного вопроса (ошибка пустого ввода их не прячет). */
+export function showExamples(items: HistoryItem[]): boolean {
+  return !items.some((item) => item.kind === "user");
+}

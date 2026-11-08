@@ -3,14 +3,14 @@ import en from "@/messages/en.json";
 import ko from "@/messages/ko.json";
 import ru from "@/messages/ru.json";
 
-type Tree = { [key: string]: string | Tree };
+type Tree = { [key: string]: string | string[] | Tree };
 
 function flatten(tree: Tree, prefix = ""): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(tree)) {
     const path = prefix ? `${prefix}.${key}` : key;
     if (typeof value === "string") out[path] = value;
-    else Object.assign(out, flatten(value, path));
+    else Object.assign(out, flatten(value as Tree, path));
   }
   return out;
 }
@@ -24,6 +24,9 @@ const REQUIRED_KEYS = [
   "chat.demoBadge", "chat.errors.empty", "chat.errors.tooLong", "chat.errors.rateLimit",
   "chat.errors.generic", "chat.sourcesLabel", "chat.fallback.found", "chat.fallback.none",
   "notFound.title", "notFound.text", "notFound.back",
+  "hero.title", "hero.subtitle", "hero.facts.languages", "hero.facts.topics", "hero.facts.sources",
+  "footer.disclaimer", "footer.poweredBy", "chat.stages.search", "chat.stages.read", "chat.stages.write",
+  "chat.reset", "article.askAi", "article.askQuestion",
 ];
 
 describe("interface messages", () => {
@@ -51,5 +54,25 @@ describe("interface messages", () => {
       expect(messages["chat.fallback.found"]).toContain("{topics}");
       expect(messages["chat.fallback.none"]).toContain("1345");
     }
+  });
+});
+
+describe("demo messages", () => {
+  const raw = { ru, ko, en } as Record<string, { chat?: { examples?: unknown } }>;
+
+  it("has 4 example questions per locale", () => {
+    for (const [locale, messages] of Object.entries(raw)) {
+      const examples = messages.chat?.examples;
+      expect(Array.isArray(examples), locale).toBe(true);
+      expect((examples as string[]).length, locale).toBe(4);
+      for (const q of examples as string[]) {
+        expect(q.trim().length, locale).toBeGreaterThan(0);
+        expect(q.length, locale).toBeLessThanOrEqual(1000);
+      }
+    }
+  });
+
+  it("article.askQuestion has a {title} placeholder", () => {
+    for (const messages of Object.values(locales)) expect(messages["article.askQuestion"]).toContain("{title}");
   });
 });

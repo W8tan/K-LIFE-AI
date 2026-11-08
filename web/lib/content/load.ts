@@ -47,6 +47,6 @@ export function loadTopics(locale: Locale, dir: string = CONTENT_DIR): Topic[] {
 }
 
 /** Markdown статьи → безопасный HTML (без сырого HTML и опасных ссылок). */
-export function renderMarkdown(markdown: string): string {
-  return renderSafeMarkdown(markdown);
+export function renderMarkdown(markdown: string, sourceCount = 0): string {
+  return renderSafeMarkdown(markdown, sourceCount);
 }

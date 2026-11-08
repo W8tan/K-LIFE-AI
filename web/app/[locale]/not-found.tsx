@@ -6,8 +6,8 @@ export default async function NotFound() {
   return (
     <section className="py-12 text-center">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p className="mt-2 text-black/70 dark:text-white/70">{t("text")}</p>
-      <Link href="/" className="mt-6 inline-block rounded-xl bg-teal-700 px-4 py-2 text-white hover:bg-teal-800">
+      <p className="mt-2 text-muted">{t("text")}</p>
+      <Link href="/" className="mt-6 inline-block rounded-xl bg-brand px-4 py-2 text-white hover:bg-brand-dark">
         {t("back")}
       </Link>
     </section>

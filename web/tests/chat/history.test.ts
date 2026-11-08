@@ -44,3 +44,13 @@ describe("historyForRequest", () => {
     expect(answer.text.length).toBeLessThanOrEqual(MAX_HISTORY_TURN_LENGTH);
   });
 });
+
+describe("showExamples", () => {
+  it("keeps example buttons while there is no question yet, even after an empty-input error", async () => {
+    const { showExamples } = await import("@/lib/chat/history");
+    expect(showExamples([])).toBe(true);
+    expect(showExamples([{ kind: "error" }])).toBe(true);
+    expect(showExamples([{ kind: "user", text: "q" }])).toBe(false);
+    expect(showExamples([{ kind: "user", text: "q" }, { kind: "answer", text: "a", demo: false }])).toBe(false);
+  });
+});
