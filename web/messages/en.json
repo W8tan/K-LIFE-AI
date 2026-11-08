@@ -90,5 +90,24 @@
     "life": "Daily life",
     "rent": "Housing",
     "used": "Second-hand"
+  },
+  "seg": {
+    "vacancies": "Jobs",
+    "guide": "Guide",
+    "listings": "Listings",
+    "howToRent": "How to rent"
+  },
+  "emergency": {
+    "title": "Emergency help",
+    "police": "Police",
+    "fire": "Fire & ambulance",
+    "help": "Help for foreigners",
+    "more": "What to tell the operator"
+  },
+  "ai": {
+    "chat": "Chat",
+    "photo": "Photo",
+    "voice": "Voice",
+    "soon": "Coming soon"
   }
 }

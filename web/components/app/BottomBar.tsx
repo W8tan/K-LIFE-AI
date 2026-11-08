@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { TABS } from "@/lib/app/tabs";
+import { TABS, tabForTopic } from "@/lib/app/tabs";
 
 /** Нижняя панель по эскизу владельца: 4 цветные кнопки и круг AI поверх (вариант B). */
 export function BottomBar() {
@@ -12,7 +12,9 @@ export function BottomBar() {
   const [left, right] = [TABS.slice(0, 2), TABS.slice(2)];
 
   const tile = (tab: (typeof TABS)[number]) => {
-    const active = pathname.startsWith(tab.href);
+    // Открыта статья — подсвечиваем вкладку, к которой она относится.
+    const topic = pathname.startsWith("/topics/") ? pathname.split("/")[2] : null;
+    const active = pathname.startsWith(tab.href) || (topic !== null && tabForTopic(topic) === tab.href);
     const Icon = tab.icon;
     return (
       <Link

@@ -28,17 +28,17 @@ export async function ArticleView({ topic }: { topic: Topic }) {
   const askHref = { pathname: "/ai", query: { q: t("askQuestion", { title: topic.title }) } };
 
   return (
-    <article className="mx-auto max-w-[860px]">
+    <article className="px-4 pb-8 pt-4">
       <Link href={tabForTopic(topic.slug)} className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
         <ArrowLeft size={16} aria-hidden />
         {t("back").replace(/^←\s*/, "")}
       </Link>
 
-      <header className="mt-5 flex gap-5">
+      <header className="mt-4 flex gap-3.5">
         <TopicIcon slug={topic.slug} size="lg" />
         <div>
-          <h1 className="text-[28px] font-bold leading-tight text-ink lg:text-[36px]">{topic.title}</h1>
-          <p className="mt-2 text-lg text-muted">{topic.summary}</p>
+          <h1 className="text-2xl font-bold leading-tight text-ink">{topic.title}</h1>
+          <p className="mt-1.5 text-muted">{topic.summary}</p>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[0.8rem]">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-medium text-muted ring-1 ring-line">
               <CalendarCheck size={14} aria-hidden />
@@ -55,7 +55,7 @@ export async function ArticleView({ topic }: { topic: Topic }) {
 
       {/* Содержимое статей — из репозитория (web/content); рендер безопасный: без сырого HTML и опасных ссылок. */}
       <div
-        className="article-body mt-8 rounded-2xl bg-tint px-6 py-2 ring-1 ring-tint-strong"
+        className="article-body mt-6 rounded-2xl bg-tint px-4 py-1 ring-1 ring-tint-strong"
         dangerouslySetInnerHTML={{ __html: renderMarkdown(first, count) }}
       />
       {rest && (
@@ -87,7 +87,7 @@ export async function ArticleView({ topic }: { topic: Topic }) {
         </ol>
       </section>
 
-      <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-white p-4">
         <p className="text-[0.85rem] text-muted">{t("disclaimer")}</p>
         <Link
           href={askHref}

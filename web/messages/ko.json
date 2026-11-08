@@ -90,5 +90,24 @@
     "life": "생활",
     "rent": "집 구하기",
     "used": "중고 장터"
+  },
+  "seg": {
+    "vacancies": "채용 공고",
+    "guide": "안내",
+    "listings": "매물",
+    "howToRent": "집 구하는 법"
+  },
+  "emergency": {
+    "title": "긴급 도움",
+    "police": "경찰",
+    "fire": "화재·구급",
+    "help": "외국인 상담",
+    "more": "신고할 때 말할 내용"
+  },
+  "ai": {
+    "chat": "채팅",
+    "photo": "사진",
+    "voice": "음성",
+    "soon": "곧 제공"
   }
 }

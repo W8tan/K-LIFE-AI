@@ -1,9 +1,24 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Segmented } from "@/components/app/Segmented";
 import { SectionHeader } from "@/components/app/SectionHeader";
+import { TopicList } from "@/components/app/TopicList";
+import { isLocale, defaultLocale } from "@/i18n/routing";
+import { TAB_TOPICS } from "@/lib/app/tabs";
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : defaultLocale;
   setRequestLocale(locale);
-  const t = await getTranslations("sections");
-  return <SectionHeader title={t("work")} />;
+  const t = await getTranslations();
+  return (
+    <>
+      <SectionHeader title={t("sections.work")} />
+      <Segmented
+        segments={[
+          { id: "jobs", label: t("seg.vacancies"), content: <p className="py-8 text-center text-muted">{t("ai.soon")}</p> },
+          { id: "guide", label: t("seg.guide"), content: <TopicList slugs={TAB_TOPICS.work} locale={locale} /> },
+        ]}
+      />
+    </>
+  );
 }
