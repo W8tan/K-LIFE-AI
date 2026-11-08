@@ -72,5 +72,23 @@
   "footer": {
     "disclaimer": "General information, not legal advice · Immigration Contact Center 1345",
     "poweredBy": "Built with Google Gemini"
+  },
+  "tabs": {
+    "work": "Work",
+    "life": "Life",
+    "rent": "Housing",
+    "used": "Used",
+    "ai": "AI assistant"
+  },
+  "shell": {
+    "tryOnPhone": "Try it on your phone",
+    "demoBadge": "Demo: sample listings"
+  },
+  "sections": {
+    "ai": "AI assistant",
+    "work": "Work",
+    "life": "Daily life",
+    "rent": "Housing",
+    "used": "Second-hand"
   }
 }

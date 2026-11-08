@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarCheck, ExternalLink, MessageCircleQuestion } from "l
 import { getTranslations } from "next-intl/server";
 import { TopicIcon } from "@/components/TopicIcon";
 import { Link } from "@/i18n/navigation";
+import { tabForTopic } from "@/lib/app/tabs";
 import { renderMarkdown } from "@/lib/content/load";
 import type { Topic } from "@/lib/content/topics";
 
@@ -24,11 +25,11 @@ export async function ArticleView({ topic }: { topic: Topic }) {
   const verified = topic.status === "verified";
   const count = topic.sources.length;
   const [first, rest] = splitFirstSection(topic.bodyMarkdown);
-  const askHref = { pathname: "/", query: { q: t("askQuestion", { title: topic.title }) } };
+  const askHref = { pathname: "/ai", query: { q: t("askQuestion", { title: topic.title }) } };
 
   return (
     <article className="mx-auto max-w-[860px]">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
+      <Link href={tabForTopic(topic.slug)} className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
         <ArrowLeft size={16} aria-hidden />
         {t("back").replace(/^←\s*/, "")}
       </Link>

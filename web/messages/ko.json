@@ -72,5 +72,23 @@
   "footer": {
     "disclaimer": "일반 안내이며 법률 상담이 아닙니다 · 외국인종합안내센터 1345",
     "poweredBy": "Google Gemini 기반"
+  },
+  "tabs": {
+    "work": "일자리",
+    "life": "생활",
+    "rent": "집",
+    "used": "중고",
+    "ai": "AI 도우미"
+  },
+  "shell": {
+    "tryOnPhone": "휴대폰으로 사용해 보세요",
+    "demoBadge": "데모: 예시 게시물"
+  },
+  "sections": {
+    "ai": "AI 도우미",
+    "work": "일자리",
+    "life": "생활",
+    "rent": "집 구하기",
+    "used": "중고 장터"
   }
 }

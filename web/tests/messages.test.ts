@@ -27,6 +27,8 @@ const REQUIRED_KEYS = [
   "hero.title", "hero.subtitle", "hero.facts.languages", "hero.facts.topics", "hero.facts.sources",
   "footer.disclaimer", "footer.poweredBy", "chat.stages.search", "chat.stages.read", "chat.stages.write",
   "chat.reset", "article.askAi", "article.askQuestion",
+  "tabs.work", "tabs.life", "tabs.rent", "tabs.used", "tabs.ai", "shell.tryOnPhone", "shell.demoBadge",
+  "sections.ai", "sections.work", "sections.life", "sections.rent", "sections.used",
 ];
 
 describe("interface messages", () => {
