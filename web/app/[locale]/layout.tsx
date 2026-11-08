@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { isLocale, locales } from "@/i18n/routing";
 import "@fontsource/noto-sans-kr/400.css";
@@ -30,6 +31,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider>
           <Header />
           <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8">{children}</main>
+          <Footer />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -20,7 +20,9 @@
     "status": {
       "draft": "Draft: not yet reviewed by a person",
       "verified": "Reviewed by the project owner"
-    }
+    },
+    "askAi": "Ask AI about this topic",
+    "askQuestion": "Tell me the essentials about \"{title}\": what should I know and what should I do?"
   },
   "chat": {
     "heading": "Ask a question",
@@ -39,11 +41,36 @@
     "fallback": {
       "found": "Your question seems to be about: {topics}. Open the article for the rules and where to get help.",
       "none": "I could not find this in the guide. Please contact the Immigration Contact Center 1345."
-    }
+    },
+    "examples": [
+      "Can I work part-time on a D-2 student visa?",
+      "Is health insurance mandatory for foreigners?",
+      "What should I do if my employer does not pay my wages?",
+      "How do I protect my rental deposit?"
+    ],
+    "stages": {
+      "search": "Searching the guide…",
+      "read": "Reading the articles…",
+      "write": "Writing the answer…"
+    },
+    "reset": "New question"
   },
   "notFound": {
     "title": "Page not found",
     "text": "This page does not exist. The link may be outdated.",
     "back": "Go to the home page"
+  },
+  "hero": {
+    "title": "A helper for foreigners in Korea",
+    "subtitle": "Work and daily life — answers in your language, with links to official Korean sources.",
+    "facts": {
+      "languages": "3 languages",
+      "topics": "8 topics",
+      "sources": "Official sources only"
+    }
+  },
+  "footer": {
+    "disclaimer": "General information, not legal advice · Immigration Contact Center 1345",
+    "poweredBy": "Built with Google Gemini"
   }
 }
