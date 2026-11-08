@@ -84,3 +84,11 @@ describe("modelsFromEnv", () => {
     expect(modelsFromEnv(" gemini-x , gemini-y ,")).toEqual(["gemini-x", "gemini-y"]);
   });
 });
+
+describe("default model chain", () => {
+  it("has at least 4 models so free daily quotas add up", async () => {
+    const { DEFAULT_GEMINI_MODELS } = await import("@/lib/chat/gemini");
+    expect(DEFAULT_GEMINI_MODELS.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(DEFAULT_GEMINI_MODELS).size).toBe(DEFAULT_GEMINI_MODELS.length);
+  });
+});

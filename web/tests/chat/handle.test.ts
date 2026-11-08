@@ -42,14 +42,29 @@ describe("handleChat", () => {
     expect(call.mock.calls.map(([p]) => p.model)).toEqual(["busy-model", "spare-model"]);
   });
 
-  it("keeps the whole wait within 20 seconds across models", async () => {
-    const call = vi.fn<GeminiCall>(async () => {
-      throw new GeminiError("other", "503 overloaded");
+  it("keeps the whole wait within 20 seconds when models time out", async () => {
+    let clock = 0;
+    const call = vi.fn<GeminiCall>(async ({ timeoutMs }) => {
+      clock += timeoutMs; // модель молчала до конца отведённого времени
+      throw new GeminiError("timeout", "slow");
     });
-    await handleChat(body, deps({ call, models: ["a", "b"] }));
+    await handleChat(body, deps({ call, models: ["a", "b", "c", "d", "e"], now: () => clock }));
     const timeouts = call.mock.calls.map(([p]) => p.timeoutMs);
     expect(timeouts[0]).toBeLessThan(20_000);
     expect(timeouts.reduce((s, t) => s + t, 0)).toBeLessThanOrEqual(20_000);
+    expect(clock).toBeLessThanOrEqual(20_000);
+  });
+
+  it("reaches later models when earlier ones fail fast (daily quota 429)", async () => {
+    let clock = 0;
+    const call = vi.fn<GeminiCall>(async ({ model }) => {
+      clock += 300; // 429 приходит почти сразу
+      if (model !== "e") throw new GeminiError("rateLimit", "quota", 429);
+      return "Ответ [[housing-rent]]";
+    });
+    const result = await handleChat(body, deps({ call, models: ["a", "b", "c", "d", "e"], now: () => clock }));
+    expect(result.json).toMatchObject({ mode: "ai" });
+    expect(call).toHaveBeenCalledTimes(5);
   });
 
   it("falls back after all models fail", async () => {

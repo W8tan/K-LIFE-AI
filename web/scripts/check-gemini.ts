@@ -3,7 +3,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 // Как DEFAULT_GEMINI_MODELS в lib/chat/gemini.ts.
-const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash"];
+const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.7-flash"];
 const HINTS: Record<number, string> = {
   400: "запрос отклонён — проверьте имя модели",
   401: "ключ неверный",
