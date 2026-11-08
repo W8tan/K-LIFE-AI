@@ -49,6 +49,17 @@ describe("loading articles", () => {
     expect(html).toContain("[7]");
   });
 
+  it("links a reference in a list item exactly once", () => {
+    const html = renderMarkdown("- пункт [1].\n- ещё **важно [2]**", 3);
+    expect(html.match(/href="#source-1"/g)).toHaveLength(1);
+    expect(html.match(/href="#source-2"/g)).toHaveLength(1);
+    expect(html).not.toMatch(/<a[^>]*>\s*<a/);
+  });
+
+  it("does not link references inside code in a list item", () => {
+    expect(renderMarkdown("- код `[2]` тут", 3)).not.toContain("#source-2");
+  });
+
   it("does not link references inside code or without sources", () => {
     expect(renderMarkdown("Код `[1]` и текст [1]", 3)).toMatch(/<code>\[1\]<\/code>/);
     expect(renderMarkdown("Код `[1]`", 3)).not.toContain("#source-1");

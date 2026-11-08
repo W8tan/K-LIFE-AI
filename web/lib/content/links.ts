@@ -43,8 +43,10 @@ export function renderSafeMarkdown(markdown: string, sourceCount = 0): string {
     renderer: {
       html: () => "",
       text(token) {
-        const inner = "tokens" in token && token.tokens ? this.parser.parseInline(token.tokens) : escapeHtml(token.text);
-        return linkSourceRefs(inner, sourceCount);
+        // Вложенные токены (пункт списка, жирный) обрабатываются своими text-токенами —
+        // ссылки создаём только в листовом тексте, иначе [n] обернулась бы дважды и попала в <code>.
+        if ("tokens" in token && token.tokens) return this.parser.parseInline(token.tokens);
+        return linkSourceRefs(escapeHtml(token.text), sourceCount);
       },
     },
     walkTokens(token: Token) {

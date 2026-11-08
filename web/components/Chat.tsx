@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { AnswerBody } from "@/components/AnswerBody";
 import { TopicIcon } from "@/components/TopicIcon";
 import { Link } from "@/i18n/navigation";
-import { historyForRequest } from "@/lib/chat/history";
+import { historyForRequest, showExamples } from "@/lib/chat/history";
 import { initialQuestion } from "@/lib/chat/query";
 import { revealSteps } from "@/lib/chat/reveal";
 import type { ChatAnswer, ChatErrorCode, ChatSource } from "@/lib/chat/types";
@@ -216,7 +216,7 @@ export function Chat() {
         <div ref={endRef} />
       </div>
 
-      {messages.length === 0 && !busy && (
+      {showExamples(messages) && !busy && (
         <div className="mt-1 flex flex-wrap gap-2">
           {examples.map((q) => (
             <button
