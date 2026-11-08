@@ -31,6 +31,17 @@ describe("createGeminiCall", () => {
     expect(seen?.config.abortSignal).toBeInstanceOf(AbortSignal);
   });
 
+  it("прикладывает изображение к последнему сообщению пользователя", async () => {
+    let seen: Parameters<GenerateFn>[0] | undefined;
+    const call = createGeminiCall("TEST-KEY", async (request) => {
+      seen = request;
+      return { text: "ok" };
+    });
+    await call({ ...params, inlineImage: { mime: "image/png", base64: "AAAA" } });
+    expect(seen?.contents).toEqual([{ role: "user", parts: [{ text: "q" }, { inlineData: { mimeType: "image/png", data: "AAAA" } }] }]);
+    expect(params.contents[0].parts).toHaveLength(1);
+  });
+
   it("times out as 'timeout' when the request does not finish", async () => {
     const hang: GenerateFn = (request) =>
       new Promise((_, reject) => request.config.abortSignal.addEventListener("abort", () => reject(new Error("aborted"))));

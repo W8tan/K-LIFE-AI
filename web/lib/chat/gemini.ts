@@ -20,15 +20,29 @@ export type GeminiCallParams = {
   contents: PromptContent[];
   model: string;
   timeoutMs: number;
+  /** Фото для перевода документа — прикладывается к последнему сообщению пользователя. */
+  inlineImage?: { mime: string; base64: string };
 };
 
 /** Вызов модели: текст ответа или GeminiError. */
 export type GeminiCall = (params: GeminiCallParams) => Promise<string>;
 
+/** Сообщение в формате SDK: текст и, для фото, изображение. */
+export type SdkContent = {
+  role: "user" | "model";
+  parts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[];
+};
+
+function withImage(contents: PromptContent[], image?: GeminiCallParams["inlineImage"]): SdkContent[] {
+  if (!image || contents.length === 0) return contents;
+  const last = contents[contents.length - 1];
+  return [...contents.slice(0, -1), { ...last, parts: [...last.parts, { inlineData: { mimeType: image.mime, data: image.base64 } }] }];
+}
+
 /** Минимальная часть SDK, которую мы используем (подменяется в тестах). */
 export type GenerateFn = (request: {
   model: string;
-  contents: PromptContent[];
+  contents: SdkContent[];
   config: { systemInstruction: string; abortSignal: AbortSignal };
 }) => Promise<{ text?: string; promptFeedback?: { blockReason?: string } }>;
 
@@ -53,7 +67,8 @@ export function createGeminiCall(apiKey: string, generate?: GenerateFn): GeminiC
     });
   const hide = (text: string) => (apiKey ? text.split(apiKey).join("***") : text);
 
-  return async ({ systemInstruction, contents, model, timeoutMs }) => {
+  return async ({ systemInstruction, contents: textContents, model, timeoutMs, inlineImage }) => {
+    const contents = withImage(textContents, inlineImage);
     const controller = new AbortController();
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
