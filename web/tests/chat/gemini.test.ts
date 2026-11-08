@@ -42,6 +42,16 @@ describe("createGeminiCall", () => {
     expect(await kindOf(async () => Promise.reject(Object.assign(new Error("bad"), { status: 400 })))).toBe("other");
   });
 
+  it("keeps the HTTP status for diagnostics", async () => {
+    try {
+      await createGeminiCall("TEST-KEY", async () => Promise.reject(Object.assign(new Error("overloaded"), { status: 503 })))(params);
+      expect.unreachable();
+    } catch (error) {
+      expect((error as GeminiError).status).toBe(503);
+      expect((error as GeminiError).kind).toBe("other");
+    }
+  });
+
   it("classifies a fetch failure as network", async () => {
     expect(await kindOf(async () => Promise.reject(new TypeError("fetch failed")))).toBe("network");
   });

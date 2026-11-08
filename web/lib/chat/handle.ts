@@ -57,7 +57,8 @@ export async function handleChat(body: unknown, deps: ChatDeps): Promise<ChatRes
     } catch (error) {
       // Без подробностей и без ключа: только модель и вид ошибки — для диагностики в логе сервера.
       const kind = error instanceof GeminiError ? error.kind : "unexpected";
-      console.warn(`[chat] ${model}: ${kind}`);
+      const status = error instanceof GeminiError && error.status ? ` HTTP ${error.status}` : "";
+      console.warn(`[chat] ${model}: ${kind}${status}`);
       // Ответ, заблокированный фильтром, другая модель тоже не даст — сразу демо-режим.
       if (kind === "blocked") break;
     }

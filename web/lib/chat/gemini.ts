@@ -7,6 +7,8 @@ export class GeminiError extends Error {
   constructor(
     public readonly kind: GeminiErrorKind,
     message: string,
+    /** HTTP-статус ответа Gemini, если он был (для лога: 404 — нет модели, 503 — перегрузка). */
+    public readonly status?: number,
   ) {
     super(message);
     this.name = "GeminiError";
@@ -75,7 +77,12 @@ export function createGeminiCall(apiKey: string, generate?: GenerateFn): GeminiC
       return text;
     } catch (error) {
       if (error instanceof GeminiError) throw error;
-      throw new GeminiError(classify(error, timedOut), hide(String((error as Error)?.message ?? error)));
+      const status = (error as { status?: unknown })?.status;
+      throw new GeminiError(
+        classify(error, timedOut),
+        hide(String((error as Error)?.message ?? error)),
+        typeof status === "number" ? status : undefined,
+      );
     } finally {
       clearTimeout(timer);
     }
