@@ -2,12 +2,17 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Segmented } from "@/components/app/Segmented";
 import { SectionHeader } from "@/components/app/SectionHeader";
+import { PhotoTranslate } from "@/components/ai/PhotoTranslate";
 import { Chat } from "@/components/Chat";
+import { defaultLocale, isLocale } from "@/i18n/routing";
+import { loadTopics } from "@/lib/content/load";
 
 export default async function AiPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : defaultLocale;
   setRequestLocale(locale);
   const t = await getTranslations();
+  const topics = loadTopics(locale).map(({ slug, title }) => ({ slug, title }));
   return (
     <>
       <SectionHeader title={t("sections.ai")} />
@@ -23,7 +28,7 @@ export default async function AiPage({ params }: { params: Promise<{ locale: str
               </Suspense>
             ),
           },
-          { id: "photo", label: `📷 ${t("ai.photo")}`, content: <p className="py-8 text-center text-muted">{t("ai.soon")}</p> },
+          { id: "photo", label: `📷 ${t("ai.photo")}`, content: <PhotoTranslate topics={topics} /> },
           { id: "voice", label: `🎙 ${t("ai.voice")}`, content: <p className="py-8 text-center text-muted">{t("ai.soon")}</p> },
         ]}
       />

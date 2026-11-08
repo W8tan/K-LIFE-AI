@@ -24,6 +24,6 @@ describe("proxy matcher", () => {
   });
 
   it("skips the API, Next.js internals and files", () => {
-    for (const p of ["/api/chat", "/_next/static/x.js", "/favicon.ico", "/file.svg"]) expect(matches(p), p).toBe(false);
+    for (const p of ["/api/chat", "/api/translate-image", "/samples/rent-notice", "/_next/static/x.js", "/favicon.ico", "/file.svg"]) expect(matches(p), p).toBe(false);
   });
 });
