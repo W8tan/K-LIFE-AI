@@ -34,7 +34,7 @@ export function PhoneFrame({ title, subtitle, tryOnPhone, disclaimer, children }
         <p className="mt-8 text-[0.75rem] leading-relaxed text-subtle">{disclaimer}</p>
       </aside>
 
-      <div className="flex h-dvh flex-col bg-page lg:h-[min(820px,calc(100dvh-48px))] lg:w-[400px] lg:overflow-hidden lg:rounded-[44px] lg:border-[10px] lg:border-ink lg:shadow-2xl lg:shadow-brand/20">
+      <div className="relative flex h-dvh flex-col bg-page lg:h-[min(820px,calc(100dvh-48px))] lg:w-[400px] lg:overflow-hidden lg:rounded-[44px] lg:border-[10px] lg:border-ink lg:shadow-2xl lg:shadow-brand/20">
         {children}
       </div>
 

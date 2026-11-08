@@ -1,6 +1,6 @@
 import type { Listing, ListingKind } from "./types";
 
-const KEY = "klife.own.v1";
+export const OWN_KEY = "klife.own.v1";
 
 export type AddResult = { ok: true } | { ok: false; reason: "quota" | "unavailable" };
 
@@ -21,7 +21,7 @@ export function createOwnStore(getStorage: () => Storage = () => window.localSto
     const s = storage();
     if (!s) return [];
     try {
-      const parsed = JSON.parse(s.getItem(KEY) ?? "[]");
+      const parsed = JSON.parse(s.getItem(OWN_KEY) ?? "[]");
       return Array.isArray(parsed) ? (parsed as Listing[]) : [];
     } catch {
       return [];
@@ -38,7 +38,7 @@ export function createOwnStore(getStorage: () => Storage = () => window.localSto
       const s = storage();
       if (!s) return { ok: false, reason: "unavailable" };
       try {
-        s.setItem(KEY, JSON.stringify([{ ...listing, own: true }, ...readAll()]));
+        s.setItem(OWN_KEY, JSON.stringify([{ ...listing, own: true }, ...readAll()]));
         return { ok: true };
       } catch (error) {
         const quota = error instanceof DOMException && (error.name === "QuotaExceededError" || error.code === 22);
@@ -49,7 +49,7 @@ export function createOwnStore(getStorage: () => Storage = () => window.localSto
       const s = storage();
       if (!s) return;
       try {
-        s.setItem(KEY, JSON.stringify(readAll().filter((l) => l.id !== id)));
+        s.setItem(OWN_KEY, JSON.stringify(readAll().filter((l) => l.id !== id)));
       } catch {
         /* удаление уменьшает данные — переполнения не бывает; иные ошибки не критичны */
       }
