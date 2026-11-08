@@ -32,7 +32,7 @@ const REQUIRED_KEYS = [
   "seg.vacancies", "seg.guide", "seg.listings", "seg.howToRent", "emergency.title", "emergency.police",
   "emergency.fire", "emergency.help", "emergency.more", "ai.chat", "ai.photo", "ai.voice",
   "photo.take", "photo.choose", "photo.privacy", "photo.actions", "photo.errors.unparsable", "photo.errors.unavailable",
-  "voice.tap", "voice.listening", "voice.swap", "voice.unsupported", "voice.errors.noMic", "voice.lang.ko",
+  "voice.tap", "voice.listening", "voice.swap", "voice.unsupported", "voice.errors.noMic", "voice.lang.ko", "listings.typeLabel", "listings.conditionLabel",
 ];
 
 describe("interface messages", () => {

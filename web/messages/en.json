@@ -181,7 +181,9 @@
       "quota": "Not enough browser storage — try without a photo or with a smaller one.",
       "unavailable": "The browser does not allow saving data — the listing was not saved.",
       "photoError": "Could not process the photo."
-    }
+    },
+    "typeLabel": "Type",
+    "conditionLabel": "Condition"
   },
   "photo": {
     "intro": "Take a photo of a Korean letter, SMS or bill — AI will translate it and explain what to do.",

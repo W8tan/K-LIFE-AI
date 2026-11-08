@@ -34,6 +34,11 @@ describe("parseImageResult", () => {
     expect(parseImageResult(JSON.stringify({ ...good, actions: "проверьте" }))).toBeNull();
     expect(parseImageResult("Не могу прочитать документ")).toBeNull();
   });
+  it("нет поля actions — пустой список, перевод не теряется", () => {
+    const { actions: _a, ...rest } = good;
+    void _a;
+    expect(parseImageResult(JSON.stringify(rest))?.actions).toEqual([]);
+  });
   it("плохие keyFacts отбрасываются, нет keyFacts — пустой список", () => {
     const { keyFacts: _k, ...rest } = good;
     void _k;

@@ -48,10 +48,10 @@ export function ListingDetail({ listing, priceText, cityName, onClose }: Props) 
             {listing.job && row(t("visas"), listing.job.visas.map((v) => (v === "F" ? "F-*" : v)).join(", "))}
             {listing.job && row(t("schedule"), listing.job.schedule)}
             {listing.job && row(t("employer"), listing.job.employer)}
-            {listing.rent && row(t("anyType"), t(`type.${listing.rent.type}`))}
+            {listing.rent && row(t("typeLabel"), t(`type.${listing.rent.type}`))}
             {listing.rent?.areaM2 && row(t("area"), `${listing.rent.areaM2} m²`)}
             {listing.rent?.station && row(t("station"), listing.rent.station)}
-            {listing.used && row(t("anyType"), t(`condition.${listing.used.condition}`))}
+            {listing.used && row(t("conditionLabel"), t(`condition.${listing.used.condition}`))}
           </div>
 
           {notice && <p role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-[0.8rem] text-amber-900 ring-1 ring-amber-200">{t("demoNotice")}</p>}

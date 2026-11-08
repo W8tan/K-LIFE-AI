@@ -27,6 +27,8 @@ export function parseImageResult(raw: string): ImageResult | null {
   }
   if (typeof data !== "object" || data === null) return null;
   const d = data as Record<string, unknown>;
+  // Пустой список «что делать» модель иногда просто опускает — это не повод терять перевод.
+  if (d.actions === undefined) d.actions = [];
   if (!isText(d.translation) || !Array.isArray(d.actions)) return null;
 
   const keyFacts = Array.isArray(d.keyFacts)

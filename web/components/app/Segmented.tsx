@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { STICKY_BELOW_HEADER } from "@/lib/app/layout";
 
 type Segment = { id: string; label: string; content: ReactNode };
 
@@ -9,7 +10,7 @@ export function Segmented({ segments, initial }: { segments: Segment[]; initial?
   const [active, setActive] = useState(initial ?? segments[0]?.id);
   return (
     <div>
-      <div role="tablist" className="sticky top-[57px] z-[5] flex gap-1 bg-page/95 px-3 py-2 backdrop-blur">
+      <div role="tablist" className={`sticky ${STICKY_BELOW_HEADER} z-[5] flex gap-1 bg-page/95 px-3 py-2 backdrop-blur`}>
         {segments.map((s) => (
           <button
             key={s.id}
