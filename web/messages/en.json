@@ -107,8 +107,7 @@
   "ai": {
     "chat": "Chat",
     "photo": "Photo",
-    "voice": "Voice",
-    "soon": "Coming soon"
+    "voice": "Voice"
   },
   "cities": {
     "seoul": "Seoul",

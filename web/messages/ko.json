@@ -107,8 +107,7 @@
   "ai": {
     "chat": "채팅",
     "photo": "사진",
-    "voice": "음성",
-    "soon": "곧 제공"
+    "voice": "음성"
   },
   "cities": {
     "seoul": "서울",
