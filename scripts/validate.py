@@ -24,7 +24,8 @@ REQUIRED_FILES = [
     "scripts/orchestrator.py", "agents/orchestrator.json", "tasks/_template.md", "docs/orchestrator.md",
 ]
 SKIP_DIRS = {".git", "data", "node_modules", ".venv", "__pycache__", ".next", ".superpowers"}
-TEXT_SUFFIXES = {".md", ".py", ".sql", ".json", ".txt", ".yml", ".yaml", ".toml", ".gitignore", ".gitattributes"}
+TEXT_SUFFIXES = {".md", ".py", ".sql", ".json", ".txt", ".yml", ".yaml", ".toml", ".gitignore", ".gitattributes",
+                 ".ts", ".tsx", ".js", ".mjs", ".css", ".example"}
 SECRET_PATTERNS = {
     "GitHub-токен": re.compile(r"\bgh[opsur]_[A-Za-z0-9]{30,}"),
     "GitHub fine-grained токен": re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}"),
@@ -32,6 +33,9 @@ SECRET_PATTERNS = {
     "AWS ключ": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "Slack-токен": re.compile(r"\bxox[abpr]-[A-Za-z0-9-]{10,}"),
     "Приватный ключ": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "Google API-ключ": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    # Заполненный ключ Gemini в любом формате: GEMINI_API_KEY=<значение> (пустая строка из образца не считается).
+    "Ключ Gemini в файле": re.compile(r"GEMINI_API_KEY[ \t]*=[ \t]*[\"']?[A-Za-z0-9_.\-]{20,}"),
 }
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 REGISTRY_STATUSES = {"planned", "unverified", "verified"}

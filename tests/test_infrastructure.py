@@ -126,6 +126,23 @@ class KnowledgeTests(unittest.TestCase):
         fake = "gh" + "p_" + "A" * 36  # собирается в рантайме, чтобы не попасть в файл
         self.assertTrue(validate.SECRET_PATTERNS["GitHub-токен"].search(fake))
 
+    def test_secret_scanner_detects_google_api_key(self):
+        fake = "AI" + "za" + "Sy" + "B" * 33  # собирается в рантайме, чтобы не попасть в файл
+        self.assertTrue(any(p.search(fake) for p in validate.SECRET_PATTERNS.values()))
+
+    def test_secret_scanner_detects_filled_gemini_key_any_format(self):
+        filled = "GEMINI" + "_API_KEY=" + "x7" * 20
+        self.assertTrue(any(p.search(filled) for p in validate.SECRET_PATTERNS.values()))
+        empty = "GEMINI" + "_API_KEY=\nGEMINI_MODEL="
+        self.assertFalse(any(p.search(empty) for p in validate.SECRET_PATTERNS.values()))
+        code = "const apiKey = process.env." + "GEMINI" + "_API_KEY?.trim();"
+        self.assertFalse(any(p.search(code) for p in validate.SECRET_PATTERNS.values()))
+
+    def test_secret_scanner_checks_web_sources(self):
+        for suffix in (".ts", ".tsx", ".mjs", ".js"):
+            self.assertIn(suffix, validate.TEXT_SUFFIXES)
+        self.assertIn(".example", validate.TEXT_SUFFIXES)  # web/.env.example
+
 
 @unittest.skipUnless(shutil.which("git") and (ROOT / ".git").exists(), "git-репозиторий не найден")
 class GitIgnoreTests(unittest.TestCase):
