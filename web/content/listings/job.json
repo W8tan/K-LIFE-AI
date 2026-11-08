@@ -1,0 +1,82 @@
+[
+  {
+    "id": "job-cafe-hongdae", "createdAt": "2026-11-07T09:00:00Z", "city": "seoul",
+    "price": { "amount": 11000, "unit": "hour" },
+    "job": { "visas": ["D-2", "D-4", "F"], "schedule": { "ru": "Вт–Сб, 4 ч в день", "ko": "화–토, 하루 4시간", "en": "Tue–Sat, 4 h a day" }, "employer": { "ru": "Кафе «Морковь» (пример)", "ko": "카페 당근 (예시)", "en": "Carrot Café (sample)" } },
+    "i18n": {
+      "ru": { "title": "Помощник бариста", "district": "Хондэ", "description": "Приготовление напитков, касса, уборка зала. Подходит студентам с разрешением на подработку. Базовый корейский." },
+      "ko": { "title": "바리스타 보조", "district": "홍대", "description": "음료 제조, 계산, 홀 정리. 시간제취업 허가가 있는 유학생 가능. 기초 한국어." },
+      "en": { "title": "Barista assistant", "district": "Hongdae", "description": "Making drinks, cashier, cleaning. Students with a part-time work permit welcome. Basic Korean." }
+    }
+  },
+  {
+    "id": "job-warehouse-incheon", "createdAt": "2026-11-06T08:00:00Z", "city": "incheon",
+    "price": { "amount": 2300000, "unit": "month" },
+    "job": { "visas": ["E-9", "H-2", "F"], "schedule": { "ru": "Пн–Пт, 9:00–18:00", "ko": "월–금, 9:00–18:00", "en": "Mon–Fri, 9:00–18:00" }, "employer": { "ru": "Логистический центр (пример)", "ko": "물류센터 (예시)", "en": "Logistics center (sample)" } },
+    "i18n": {
+      "ru": { "title": "Работник склада", "district": "Намдон", "description": "Сортировка и упаковка заказов. Обучение на месте, медстраховка и 4 вида соцстрахования. Общежитие по желанию." },
+      "ko": { "title": "물류센터 작업자", "district": "남동구", "description": "주문 상품 분류 및 포장. 현장 교육, 4대 보험 가입. 기숙사 희망 시 제공." },
+      "en": { "title": "Warehouse worker", "district": "Namdong", "description": "Sorting and packing orders. On-site training, health and social insurance. Dormitory available." }
+    }
+  },
+  {
+    "id": "job-tutor-busan", "createdAt": "2026-11-05T12:00:00Z", "city": "busan",
+    "price": { "amount": 30000, "unit": "hour" },
+    "job": { "visas": ["F", "E-7"], "schedule": { "ru": "Вечера, 2–3 раза в неделю", "ko": "저녁, 주 2–3회", "en": "Evenings, 2–3 times a week" }, "employer": { "ru": "Языковая студия (пример)", "ko": "어학 스튜디오 (예시)", "en": "Language studio (sample)" } },
+    "i18n": {
+      "ru": { "title": "Репетитор английского для школьников", "district": "Хэундэ", "description": "Разговорные занятия в небольших группах. Нужен опыт преподавания и виза, разрешающая такую работу." },
+      "ko": { "title": "초등·중학생 영어 회화 강사", "district": "해운대구", "description": "소그룹 회화 수업. 강의 경력과 해당 업무가 가능한 체류자격 필요." },
+      "en": { "title": "English tutor for school kids", "district": "Haeundae", "description": "Conversation classes in small groups. Teaching experience and a visa that allows this work are required." }
+    }
+  },
+  {
+    "id": "job-factory-daegu", "createdAt": "2026-11-04T07:30:00Z", "city": "daegu",
+    "price": { "amount": 2450000, "unit": "month" },
+    "job": { "visas": ["E-9", "H-2"], "schedule": { "ru": "Сменный график, 2 смены", "ko": "2교대 근무", "en": "Two-shift schedule" }, "employer": { "ru": "Завод автозапчастей (пример)", "ko": "자동차 부품 공장 (예시)", "en": "Auto parts factory (sample)" } },
+    "i18n": {
+      "ru": { "title": "Оператор линии на заводе", "district": "Дальсо", "description": "Контроль оборудования и упаковка деталей. Найм через систему EPS, сверхурочные оплачиваются с надбавкой." },
+      "ko": { "title": "공장 생산라인 작업자", "district": "달서구", "description": "설비 관리 및 부품 포장. 고용허가제(EPS)를 통한 채용, 연장근로 가산수당 지급." },
+      "en": { "title": "Factory line operator", "district": "Dalseo", "description": "Machine monitoring and packing parts. Hiring through the EPS system, overtime paid with a premium." }
+    }
+  },
+  {
+    "id": "job-translator-seoul", "createdAt": "2026-11-03T10:00:00Z", "city": "seoul",
+    "price": { "amount": 3200000, "unit": "month" },
+    "job": { "visas": ["E-7", "F"], "schedule": { "ru": "Пн–Пт, офис", "ko": "월–금, 사무실 근무", "en": "Mon–Fri, office" }, "employer": { "ru": "Торговая компания (пример)", "ko": "무역회사 (예시)", "en": "Trading company (sample)" } },
+    "i18n": {
+      "ru": { "title": "Переводчик русский–корейский", "district": "Каннам", "description": "Переписка с партнёрами, перевод договоров и встреч. Уровень корейского TOPIK 5 и выше." },
+      "ko": { "title": "러시아어–한국어 통번역", "district": "강남구", "description": "해외 파트너 응대, 계약서 및 회의 통번역. TOPIK 5급 이상." },
+      "en": { "title": "Russian–Korean translator", "district": "Gangnam", "description": "Partner correspondence, translating contracts and meetings. Korean at TOPIK level 5 or higher." }
+    }
+  },
+  {
+    "id": "job-restaurant-gwangju", "createdAt": "2026-11-02T15:00:00Z", "city": "gwangju",
+    "price": { "amount": 10500, "unit": "hour" },
+    "job": { "visas": ["D-2", "F", "H-2"], "schedule": { "ru": "Выходные, 6 ч", "ko": "주말, 6시간", "en": "Weekends, 6 h" }, "employer": { "ru": "Ресторан корейской кухни (пример)", "ko": "한식당 (예시)", "en": "Korean restaurant (sample)" } },
+    "i18n": {
+      "ru": { "title": "Помощник на кухне", "district": "Северный район", "description": "Подготовка продуктов и мытьё посуды. Бесплатное питание в смену." },
+      "ko": { "title": "주방 보조", "district": "북구", "description": "식재료 손질 및 설거지. 근무 중 식사 제공." },
+      "en": { "title": "Kitchen helper", "district": "Buk-gu", "description": "Food prep and dishwashing. Free meal during the shift." }
+    }
+  },
+  {
+    "id": "job-convenience-suwon", "createdAt": "2026-10-30T18:00:00Z", "city": "suwon",
+    "price": { "amount": 10400, "unit": "hour" },
+    "job": { "visas": ["D-2", "D-4", "F"], "schedule": { "ru": "Ночные смены, 3 раза в неделю", "ko": "야간, 주 3회", "en": "Night shifts, 3 times a week" }, "employer": { "ru": "Магазин у дома (пример)", "ko": "편의점 (예시)", "en": "Convenience store (sample)" } },
+    "i18n": {
+      "ru": { "title": "Продавец в круглосуточном магазине", "district": "Ёнтхон", "description": "Касса, приёмка товара, выкладка. Ночная работа оплачивается с надбавкой по закону." },
+      "ko": { "title": "편의점 야간 근무자", "district": "영통구", "description": "계산, 물품 입고 및 진열. 야간근로 가산수당 지급." },
+      "en": { "title": "Convenience store clerk", "district": "Yeongtong", "description": "Cashier, receiving and shelving goods. Night work is paid with the legal premium." }
+    }
+  },
+  {
+    "id": "job-guide-seoul", "createdAt": "2026-10-28T11:00:00Z", "city": "seoul",
+    "price": { "amount": 15000, "unit": "hour" },
+    "job": { "visas": ["D-2", "F"], "schedule": { "ru": "По выходным, по записи", "ko": "주말, 예약제", "en": "Weekends, by booking" }, "employer": { "ru": "Туристическое агентство (пример)", "ko": "여행사 (예시)", "en": "Travel agency (sample)" } },
+    "i18n": {
+      "ru": { "title": "Помощник гида для русскоязычных групп", "district": "Чонно", "description": "Сопровождение групп по дворцам и рынкам, помощь с переводом. Знание русского и корейского." },
+      "ko": { "title": "러시아어 관광 가이드 보조", "district": "종로구", "description": "고궁·시장 투어 동행 및 통역 보조. 러시아어·한국어 가능자." },
+      "en": { "title": "Tour guide assistant for Russian-speaking groups", "district": "Jongno", "description": "Accompanying groups to palaces and markets, helping with translation. Russian and Korean required." }
+    }
+  }
+]
