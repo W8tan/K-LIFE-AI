@@ -32,7 +32,7 @@ Korean financial institutions only make transactions in the customer's real name
 - Caller numbers can be faked. Find the website address of a bank or public institution yourself instead of using links in texts or emails [2].
 - If you are a victim, immediately call the call center of the financial company where the money was sent or received and ask to freeze the account. You can also call the police at 112 or the FSS at 1332 [3][4].
 - Report spam texts pretending to be financial institutions to KISA at 118 [4].
-- Submit a victim relief application in writing at the branch where you asked for the account suspension, and hand in the required documents within 3 business days of the application date [3].
+- Submit a victim relief application in writing at the branch where you asked for the account suspension, and prepare the required documents within 3 business days of the application date — check the list with the bank or police in advance [3].
 - We did not find official information on prepaid or contract mobile plans or on whether an ARC is needed. Check with the carrier or call 1345.
 
 ## What to do
