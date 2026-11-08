@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Link } from "@/i18n/navigation";
+import { Header } from "@/components/Header";
 import { isLocale, locales } from "@/i18n/routing";
+import "@fontsource/noto-sans-kr/400.css";
+import "@fontsource/noto-sans-kr/500.css";
+import "@fontsource/noto-sans-kr/700.css";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -22,21 +24,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("app");
-
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          <header className="border-b border-black/10 dark:border-white/10">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <Link href="/" className="text-lg font-semibold text-teal-800 dark:text-teal-200">
-                {t("title")}
-              </Link>
-              <LanguageSwitcher />
-            </div>
-          </header>
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">{children}</main>
+          <Header />
+          <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8">{children}</main>
         </NextIntlClientProvider>
       </body>
     </html>

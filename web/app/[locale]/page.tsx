@@ -14,7 +14,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     <div className="space-y-8">
       <section>
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="mt-2 text-black/70 dark:text-white/70">{t("tagline")}</p>
+        <p className="mt-2 text-muted">{t("tagline")}</p>
       </section>
       <Chat />
       <section>
