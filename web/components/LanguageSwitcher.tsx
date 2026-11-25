@@ -1,14 +1,34 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { locales } from "@/i18n/routing";
+import { queryFromSearch } from "@/lib/app/locale-href";
 
 const LABELS: Record<(typeof locales)[number], string> = { ru: "Русский", ko: "한국어", en: "English" };
 const SHORT: Record<(typeof locales)[number], string> = { ru: "RU", ko: "한", en: "EN" };
 
-/** Переключатель языка; compact — короткие подписи для шапки «телефона». */
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+type Props = { compact?: boolean };
+
+/** Переключатель языка; compact — короткие подписи для шапки «телефона».
+ *  Параметры адреса (подставленный вопрос ?q=) при смене языка сохраняются. */
+export function LanguageSwitcher(props: Props) {
+  // useSearchParams на статических страницах требует Suspense; до загрузки — ссылки без параметров.
+  return (
+    <Suspense fallback={<Switcher {...props} query={{}} />}>
+      <SwitcherWithQuery {...props} />
+    </Suspense>
+  );
+}
+
+function SwitcherWithQuery(props: Props) {
+  const search = useSearchParams();
+  return <Switcher {...props} query={queryFromSearch(search.toString())} />;
+}
+
+function Switcher({ compact = false, query }: Props & { query: Record<string, string> }) {
   const t = useTranslations("nav");
   const current = useLocale();
   const pathname = usePathname();
@@ -17,7 +37,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       {locales.map((locale) => (
         <Link
           key={locale}
-          href={pathname}
+          href={{ pathname, query }}
           locale={locale}
           aria-label={LABELS[locale]}
           aria-current={locale === current ? "true" : undefined}

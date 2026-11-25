@@ -7,10 +7,11 @@ import { TopicIcon } from "@/components/TopicIcon";
 import { Link } from "@/i18n/navigation";
 import { resizeImage } from "@/lib/listings/image";
 import type { ImageResult } from "@/lib/translate/parse";
+import { sampleError } from "@/lib/translate/sample";
 
 const SAMPLES = ["rent-notice", "bank-sms", "nhis-bill"] as const;
 const STAGES = ["read", "translate", "explain"] as const;
-const ERRORS = ["type", "tooLarge", "invalid", "rateLimit", "unavailable", "unparsable"];
+const ERRORS = ["type", "tooLarge", "invalid", "rateLimit", "unavailable", "unparsable", "sample"];
 
 type State =
   | { kind: "idle" }
@@ -71,10 +72,15 @@ export function PhotoTranslate({ topics }: { topics: { slug: string; title: stri
 
   async function onSample(id: string) {
     try {
-      const blob = await (await fetch(`/samples/${id}`)).blob();
-      await translate(await readAsDataUrl(blob));
+      const response = await fetch(`/samples/${id}`);
+      const failed = sampleError(response.ok, response.headers.get("content-type") ?? "");
+      if (failed) {
+        setState({ kind: "error", code: failed });
+        return;
+      }
+      await translate(await readAsDataUrl(await response.blob()));
     } catch {
-      setState({ kind: "error", code: "generic" });
+      setState({ kind: "error", code: "sample" });
     }
   }
 

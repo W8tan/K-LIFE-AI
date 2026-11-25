@@ -3,6 +3,7 @@
 import { ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
+import { isFormDirty, useEscape } from "@/lib/app/sheet";
 import { resizeImage } from "@/lib/listings/image";
 import { CITIES } from "@/lib/listings/load";
 import { createOwnStore } from "@/lib/listings/own-store";
@@ -23,6 +24,12 @@ export function ListingForm({ kind, onClose }: { kind: ListingKind; onClose: (me
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
+  // Тап мимо формы и Escape закрывают её, только если ничего не введено — иначе введённое не теряется.
+  const dirty = isFormDirty({ title, amount, district, description, photo });
+  const closeIfEmpty = () => {
+    if (!dirty) onClose();
+  };
+  useEscape(closeIfEmpty);
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -65,7 +72,7 @@ export function ListingForm({ kind, onClose }: { kind: ListingKind; onClose: (me
   const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-[0.9rem] outline-none focus:border-brand/60";
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col justify-end bg-ink/40" onClick={() => onClose()}>
+    <div className="absolute inset-0 z-30 flex flex-col justify-end bg-ink/40" onClick={closeIfEmpty}>
       <form
         role="dialog"
         aria-modal="true"

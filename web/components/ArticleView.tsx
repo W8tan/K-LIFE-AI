@@ -1,5 +1,6 @@
 import { ArrowLeft, CalendarCheck, ExternalLink, MessageCircleQuestion } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { TopicIcon } from "@/components/TopicIcon";
 import { Link } from "@/i18n/navigation";
 import { tabForTopic } from "@/lib/app/tabs";
@@ -29,10 +30,13 @@ export async function ArticleView({ topic }: { topic: Topic }) {
 
   return (
     <article className="px-4 pb-8 pt-4">
-      <Link href={tabForTopic(topic.slug)} className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
-        <ArrowLeft size={16} aria-hidden />
-        {t("back").replace(/^←\s*/, "")}
-      </Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link href={tabForTopic(topic.slug)} className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-brand hover:underline">
+          <ArrowLeft size={16} aria-hidden />
+          {t("back").replace(/^←\s*/, "")}
+        </Link>
+        <LanguageSwitcher compact />
+      </div>
 
       <header className="mt-4 flex gap-3.5">
         <TopicIcon slug={topic.slug} size="lg" />
