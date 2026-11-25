@@ -215,7 +215,8 @@
       "rateLimit": "Too many requests. Please wait a minute.",
       "unavailable": "AI is unavailable right now. Please try later.",
       "unparsable": "Could not make sense of the document. Take a closer, straighter photo.",
-      "generic": "Translation failed. Please try again."
+      "generic": "Translation failed. Please try again.",
+      "sample": "Could not load the sample. Try again or use your own photo."
     }
   },
   "voice": {

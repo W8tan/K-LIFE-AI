@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ListingArt } from "@/components/listings/ListingArt";
 import { Link } from "@/i18n/navigation";
+import { useEscape } from "@/lib/app/sheet";
 import { createOwnStore } from "@/lib/listings/own-store";
 import type { Listing } from "@/lib/listings/types";
 import { notifyOwnChange } from "@/lib/listings/use-own";
@@ -15,6 +16,7 @@ type Props = { listing: Listing; priceText: string; cityName: string; onClose: (
 export function ListingDetail({ listing, priceText, cityName, onClose }: Props) {
   const t = useTranslations("listings");
   const [notice, setNotice] = useState(false);
+  useEscape(onClose);
   const askKey = listing.kind === "job" ? "askAiJob" : listing.kind === "rent" ? "askAiRent" : null;
 
   const row = (label: string, value?: string | number) =>

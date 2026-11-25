@@ -103,7 +103,8 @@ const SAMPLES: Record<SampleId, () => ReactElement> = {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const { id } = await params;
-  const render = SAMPLES[id as SampleId];
+  // Object.hasOwn: иначе "constructor" и другие свойства Object найдутся в SAMPLES.
+  const render = Object.hasOwn(SAMPLES, id) ? SAMPLES[id as SampleId] : undefined;
   if (!render) return new Response("Not found", { status: 404 });
   return new ImageResponse(render(), { width: 900, height: 1200, fonts: await fonts() });
 }
